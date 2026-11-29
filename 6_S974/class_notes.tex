@@ -80,17 +80,17 @@
 \maketitle
 \tableofcontents
 
-\section*{Exam guidance}
-The exam will cover the material from Lectures 2-20 and Problem Sets 1-3 except:
-\begin{itemize}
-    \item Slides 35-36 of Lectures 7-8 (Intuitive criterion)
-    \item Proofs of theorems in Lecture 12 (Learning in games)
-    \item Slides 52-60 of Lectures 16-17 (Stopping rule and Rothschild's theorem)
-    \item Slides 23-57 of Lecture 18 (Markov games)
-\end{itemize}
-The exam will contain 4-5 problems, which will be much shorter than in the problem sets. They will test whether you understand the concepts and can apply them in a new setting. There will be no coding question. If you understand the problem sets and the lecture examples (and you can solve them again on your own), then you are well prepared!
+% \section*{Exam guidance}
+% The exam will cover the material from Lectures 2-20 and Problem Sets 1-3 except:
+% \begin{itemize}
+%     \item Slides 35-36 of Lectures 7-8 (Intuitive criterion)
+%     \item Proofs of theorems in Lecture 12 (Learning in games)
+%     \item Slides 52-60 of Lectures 16-17 (Stopping rule and Rothschild's theorem)
+%     \item Slides 23-57 of Lecture 18 (Markov games)
+% \end{itemize}
+% The exam will contain 4-5 problems, which will be much shorter than in the problem sets. They will test whether you understand the concepts and can apply them in a new setting. There will be no coding question. If you understand the problem sets and the lecture examples (and you can solve them again on your own), then you are well prepared!
 
-Cheatsheet: 1 page, two-sided.
+% Cheatsheet: 1 page, two-sided.
 
 %======================================================================
 \section{Background}
@@ -353,8 +353,6 @@ Outcome of $s$: the terminal history that $s$ produces. $u_i(s)$ is player $i$'s
 
 Subgame $\Gamma(h)$: the game played after $h$, with payoffs inherited from $\Gamma$. $s\vert_h$ is the part of $s$ from $h$ onward.
 
-Information set: histories that the moving player cannot distinguish. A subgame contains all of it or none of it.
-
 Repeated game: stage game $\langle\mathcal I,(A_i)_{i\in\mathcal I},(g_i)_{i\in\mathcal I}\rangle$ played in periods $t=1,\dots,T$, with $T<+\infty$ in $\Gamma^T$ and $T=+\infty$ in $\Gamma^\infty$.
 Players observe $h^t=(a^1,\dots,a^{t-1})$ before period $t$.
 Strategy profile $s$: one action per player at every history $h^t$.
@@ -365,8 +363,8 @@ $u_i(s)=\sum_{t=1}^{T}\delta^{t-1}g_i(a^t(s))$ with $\delta\in[0,1)$, where $a^t
 \begin{itemize}
     \item Equivalent strategic form: the matrix whose rows and columns are the pure strategies $s_i$, with entries $u_i(s)$. A Nash equilibrium of $\Gamma$ is a Nash equilibrium of this matrix.
     \item SPE is a property of the full profile $s^*$: for every $h\in H$, $s^*\vert_h$ is a Nash equilibrium of $\Gamma(h)$.
-    \item \res{One-stage deviation principle} For a finite-horizon game, or an infinite-horizon game with bounded discounted payoffs, $s^*$ is an SPE iff no player can gain by deviating from $s^*$ in a single stage and conforming to $s^*$ thereafter.
     \item \res{Theorem} Every finite horizon extensive form game with perfect information has a pure strategy SPE. Backward induction finds it.
+    \item \res{One-stage deviation principle} For a finite-horizon game, or an infinite-horizon game with bounded discounted payoffs, $s^*$ is an SPE iff no player can gain by deviating from $s^*$ in a single stage and conforming to $s^*$ thereafter.
     \item Repeated. \res{Theorem} If the stage game has a unique pure Nash equilibrium $a^*$, then $\Gamma^T$ has a unique SPE: $s_i^*(h^t)=a_i^*$ for every $h^t$ and every $i$.
     \item Repeated. Playing a stage-game Nash equilibrium after every history is an SPE of $\Gamma^T$ and of $\Gamma^\infty$.
     \item Repeated. Under a trigger strategy, player $i$'s stage payoff is $g_i^c$ in every period if it follows $s^*$. If it deviates once, its stage payoff is $g_i^d$ in that period and $g_i^p$ in every later period. Counting periods from the current one, player $i$ follows 
@@ -470,7 +468,6 @@ The sender has one information set per type. The receiver has one per message, w
     \end{align*}
     \item Separating: each type sends a different $m$, so $\mu_2^*(\theta_1\mid m)\in\{0,1\}$ after every sent $m$. Every $m$ is on-path.
     \item Pooling: both types send the same $m$, so $\mu_2^*(\theta_1\mid m)=p(\theta_1)$. The unsent message is off-path.
-    \item A message reveals the type when the type the receiver wants gains from sending it, and the other type loses from sending it even if the receiver responds as it would to the first type.
 \end{itemize}
 
 \paragraph{Problem format.}
@@ -523,7 +520,7 @@ Weak PBE: $s_1^*(H)=C$, $s_1^*(L)=N$, $s_2^*(C)=D$, $s_2^*(N)=R$, $\mu_2^*(H\mid
 \section{Information design: signaling with commitment}
 %======================================================================
 \paragraph{Notation.}
-Notation map, signaling game $\to$ this section: type $\theta_1\to$ state $\omega\in\Omega$, $p\to\mu_0$, message $m\to$ realization $s\in S$, $\sigma_1(m\mid\theta_1)\to$ signal $\pi(s\mid\omega)$, $\mu_2(\cdot\mid m)\to\mu_s$, $u_1\to v$, $u_2\to u$.
+Signaling game $\to$ this section: type $\theta_1\to$ state $\omega\in\Omega$, $p\to\mu_0$, message $m\to$ realization $s\in S$, $\sigma_1(m\mid\theta_1)\to$ signal $\pi(s\mid\omega)$, $\mu_2(\cdot\mid m)\to\mu_s$, $u_1\to v$, $u_2\to u$.
 The lecture writes $\hat a(\mu)$ and $\hat v(\mu)$ for $a^*(\mu)$ and $v(\mu)$ below.
 
 A signaling game, but Sender publicly commits to $\pi$ before $\omega$ is drawn; Sender follows $\pi$ in every state.
@@ -538,8 +535,6 @@ $a^*(\mu)\in\arg\max_{a\in A}E_\mu[u(a,\omega)]$: Receiver's best action at beli
 
 $v(\mu)=E_\mu\big[v(a^*(\mu),\omega)\big]$: Sender's expected payoff when Receiver holds belief $\mu$.
 $V(\mu)$: the concave closure of $v(\mu)$, the smallest concave function with $V(\mu)\ge v(\mu)$ at every belief $\mu$. With two states, $V(\mu_0)$ is the height at $\mu_0$ of the highest line between two points on the graph of $v$.
-
-Cheap talk: the same game without commitment. Sender observes $\omega$, then chooses $s$, so the sender condition of the signaling game applies.
 
 \paragraph{Properties.}
 \begin{itemize}
@@ -654,15 +649,113 @@ Each state contributes $P(\theta)\cdot P(r\mid\theta)\cdot[l_r-l_{r'}]$ at $f_2=
 \res{Proposition} The socially optimal rule $(q_0,q_1)=(0,\tfrac16)$ is a Bayes correlated equilibrium iff $p\le\tfrac{6}{11}$.
 
 
-\section{Remaining}
-\todo{Learning, learning from actions}
-\todo{Planning with a model}
+%======================================================================
+\section{Learning and planning}
+%======================================================================
 
-\section{Cascading failures}
-Rare is low-probability event; Extreme is rare event with dynamics that lead to high cost outcome. 
-average efficiency -- over every pair in a network, averaging those efficiencies. damage is $E(t) / E_0$. 
-Load at a node -- number of most-efficient paths from s to t and the number of those through i. 
-Capacity, tolerance, and congestion. 
-static damage vs dynamic damage
+\paragraph{Fictitious play.}
+Two players repeat a strategic form game at $t=1,2,\dots$
+$\eta_i^t(s_{-i})$: the number of times player $i$ has observed $s_{-i}$ before $t$, starting from a fictitious past $\eta_i^0$.
+Belief $\mu_i^t(s_{-i})=\eta_i^t(s_{-i})\big/\sum_{\bar s_{-i}\in S_{-i}}\eta_i^t(\bar s_{-i})$.
+Rule: $s_i^t\in\arg\max_{s_i\in S_i}u_i(s_i,\mu_i^t)$, a myopic pure best response to the opponent's empirical frequencies.
+\begin{itemize}
+    \item \res{Theorem} If the empirical frequency of every $s_i$ tends to $\sigma_i(s_i)$ (convergence in the time-average sense), then $\sigma$ is a NE.
+    \item \res{Theorem} Fictitious play converges in the time-average sense in two-player zero-sum games, two-player games with at most two strategies each, supermodular games, and identical interest (potential) games.
+    \item It can fail: in Shapley's modified rock-paper-scissors, play cycles with periods of increasing length. In matching pennies, play cycles and the time average converges to $(\tfrac12,\tfrac12)$.
+\end{itemize}
+
+\paragraph{Learning from the actions you take.}
+Each action $a\in A$ has an unknown outcome law $Q(\cdot\mid a)$, and the learner holds a belief $\mu_t$ about these laws.
+Loop: choose $a_t$ from $\mu_t$, observe $y_t\sim Q(\cdot\mid a_t)$ for the action taken only, update $\mu_{t+1}$ by Bayes' rule.
+\begin{itemize}
+    \item Trap. The myopic rule plays the action with the best expected payoff under $\mu_t$. An action that looks worse is not played, so the belief about it never changes.
+    \item Self-confirming equilibrium $(\sigma,\hat Q)$: the rest point of the trap. $\sigma(a)$ is the long-run share of periods in which $a$ is played, and $\hat Q(\cdot\mid a)$ is the learner's predicted outcome law for $a$.
+    Optimality: every action played is a best action under the predictions, $\sigma(a)>0\Rightarrow a\in\arg\max_{a'}E_{\hat Q(\cdot\mid a')}[u(a',y)]$.
+    Consistency: the prediction is correct for every action played, $\sigma(a)>0\Rightarrow\hat Q(\cdot\mid a)=Q(\cdot\mid a)$.
+    The prediction for an action that is never played is unrestricted, so the equilibrium can be suboptimal under the true $Q$.
+    \item Regret $R_T=\sum_a\Delta_a\,E[N_T(a)]$: the expected number of plays $N_T(a)$ of each worse action times its gap $\Delta_a$ to the best action.
+    A rule that can trap has regret linear in $T$, $\approx\Delta\cdot\Pr(\text{trapped})\cdot T$.
+    \res{Lai and Robbins} For every rule whose regret grows slower than every power of $T$ in every world, $E[N_T(a)]$ of a worse action grows at least like $\ln T$.
+    \item The fix: keep playing every action that might be the best one.
+\end{itemize}
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{24mm}>{\raggedright\arraybackslash}p{62mm}>{\raggedright\arraybackslash}p{62mm}>{\raggedright\arraybackslash}p{22mm}@{}}
+\toprule
+Rule & Plays & Keeps exploring? & Regret \\
+\midrule
+Myopic & The best action under the mean of $\mu_t$ & Stops: an action that looks worse is never played again & Linear \\
+Committed experiment & A fixed action for the first $m$ periods, then myopic & Stops after period $m$. A heavier prior needs a larger $m$ & Linear, smaller slope \\
+Thompson sampling & The best action under one fresh draw $\tilde\theta_t\sim\mu_t$. Each action is played with the probability that it is the best & Always: an action that may be the best is played infinitely often & $O(\ln T)$ \\
+Optimism (UCB1) & The best action when each is judged at the most favorable value the data allow: observed mean plus a bonus $\sqrt{2\ln t/n_a}$ & Always: the bonus of an unplayed action grows with $\ln t$. Slow to drop a worse action with a small gap & $O(\ln T)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ship: $S$ costs $c_S+\ell\cdot 1\{\text{hit}\}$ with unknown hit rate $q$, and $L$ costs a known $c_L$. $S$ is the better route iff $q<\bar q=(c_L-c_S)/\ell$. Only a trip on $S$ gives data.
+\begin{itemize}
+    \item Belief: prior $\text{Beta}(\alpha,\beta)$. After $n$ trips on $S$ with $h$ hits, the posterior is $\text{Beta}(\alpha+h,\beta+n-h)$ with mean $\hat q=\frac{\alpha+h}{\alpha+\beta+n}$.
+    \item Myopic: sails $S$ iff $\hat q<\bar q$. Quit line: $\hat q\ge\bar q\iff h\ge c(n)=\bar q(\alpha+\beta+n)-\alpha$.
+    \item Thompson: $\Pr(\text{sail }S)=\mu_t(\theta<\bar q)$. Optimism: sails $S$ iff $\underline q_t=\max\big\{0,\frac hn-\sqrt{\frac{2\ln t}{n}}\big\}<\bar q$, where the bonus is subtracted because a lower hit rate is better.
+    \item Self-confirming equilibria: always $L$ with any $\hat q\ge\bar q$, and always $S$ with $\hat q=q$ when $q<\bar q$.
+\end{itemize}
+
+\paragraph{Planning with a model.}
+MDP: states $X$, actions $A$, transitions $P(x'\mid x,a)$, expected costs $c(x,a)$, discount $\delta\in(0,1)$. Minimize $E\big[\sum_{t\ge 0}\delta^tC_t\big]$.
+Valid state: equal states give, for every action, the same expected cost today and the same next-state probabilities.
+\begin{itemize}
+    \item Value of a policy $\pi:X\to A$: $V^\pi(x)=c(x,\pi(x))+\delta\sum_{x'}P(x'\mid x,\pi(x))\,V^\pi(x')$.
+    \item Bellman equation: $V^*(x)=\min_{a\in A}\big\{c(x,a)+\delta\sum_{x'}P(x'\mid x,a)\,V^*(x')\big\}$. \res{Theorem} $V^*$ is its unique solution, and a stationary policy that takes a minimizing action in every state is optimal.
+    \item Value iteration: $V_0=0$, $V_{k+1}(x)=\min_{a}\big\{c(x,a)+\delta\sum_{x'}P(x'\mid x,a)\,V_k(x')\big\}$. \res{Theorem} $\max_x|V_{k+1}(x)-V^*(x)|\le\delta\max_x|V_k(x)-V^*(x)|$. With a finite horizon of $K$ stages, $K$ steps of backward induction are exact.
+    \item Q-factor: $Q^\pi(x,a)=c(x,a)+\delta\sum_{x'}P(x'\mid x,a)\,V^\pi(x')$, the cost of taking $a$ once and then following $\pi$.
+    \res{Theorem (policy improvement)} If $\pi'(x)\in\arg\min_aQ^\pi(x,a)$ in every state, then $V^{\pi'}\le V^\pi$. If $\pi$ itself minimizes in every state, $\pi$ is optimal.
+    \item Policy iteration: compute $V^{\pi_i}$, set $\pi_{i+1}(x)\in\arg\min_aQ^{\pi_i}(x,a)$, stop when $\pi_{i+1}=\pi_i$. \res{Theorem} It stops after finitely many rounds, at an optimal policy.
+    \item Rollout: one improvement step, in the current state only. Take $\arg\min_aQ^\pi(x,a)$ for a base policy $\pi$. With exact scores it costs at most what $\pi$ costs. Simulated scores can rank actions wrongly.
+\end{itemize}
+
+\paragraph{Q-learning.}
+The Bellman equation applied to samples, because $P$ and $\bar u$ are unknown.
+$Q^*(x,a)=\bar u(x,a)+\delta\sum_{x'}P(x'\mid x,a)\,V^*(x')$ with $V^*(x)=\max_aQ^*(x,a)$, and $\pi^*(x)\in\arg\max_aQ^*(x,a)$ needs neither $\bar u$ nor $P$.
+\begin{itemize}
+    \item Update from one sample $(x_t,a_t,u_t,x_{t+1})$: target $Y_t=u_t+\delta\max_{a'}Q_t(x_{t+1},a')$, then $Q_{t+1}(x_t,a_t)=Q_t(x_t,a_t)+\alpha_t\big(Y_t-Q_t(x_t,a_t)\big)$.
+    \item \res{Theorem (Watkins and Dayan)} Finite MDP, bounded payoffs, $0\le\delta<1$. If the steps of every entry satisfy $\sum\alpha=\infty$ and $\sum\alpha^2<\infty$, then $Q_t\to Q^*$ with probability 1. The environment must be fixed.
+    \item The first condition is the trap again: an entry that is never tried is never updated. So the rule that picks $a_t$ must keep trying every action: $\varepsilon$-greedy, or softmax $\beta_\tau(Q)(a)=e^{Q(a)/\tau}\big/\sum_de^{Q(d)/\tau}$, a best response as $\tau\to 0$ and uniform as $\tau\to\infty$.
+\end{itemize}
+
+%======================================================================
+\section{Cascading failures and extreme events}
+%======================================================================
+\paragraph{Network.}
+Arc $(i,j)$ has efficiency $e_{ij}\in(0,1]$ and length $1/e_{ij}$.
+The length of a path is the sum of the lengths of its arcs.
+Every pair of nodes $(i,j)$, joined by an arc or not, has an efficiency $\epsilon_{ij}=1\big/\min_{p:\,i\to j}\sum_{(k,l)\in p}1/e_{kl}$: $1$ over the length of the shortest path from $i$ to $j$. It is $0$ if no path exists.
+The efficiency of a network with $N$ nodes is the average over all pairs, $E=\frac{1}{N(N-1)}\sum_{i\ne j}\epsilon_{ij}$.
+
+\paragraph{Load and capacity.}
+The load of node $i$ is $L_i=\sum_{s\ne t,\ s,t\ne i}\sigma_{st}(i)/\sigma_{st}$, where $\sigma_{st}$ is the number of shortest paths from $s$ to $t$ and $\sigma_{st}(i)$ is the number of those through $i$.
+The superscript $0$ marks the intact network: $e_{ij}^0$, $L_i^0$, and $E_0$.
+The capacity of node $i$ is $C_i=\alpha L_i^0$, with tolerance $\alpha\ge 1$.
+Node $i$ is overloaded when $L_i>C_i$.
+
+\paragraph{Cascade.}
+Node $n$ is removed, and two steps repeat for $t=0,1,2,\dots$
+Step 1: find the shortest paths with the efficiencies $e_{ij}(t)$, and from them the loads $L_i(t)$.
+Step 2: update every arc. The factor $m_{ij}(t)=\min\{1,\,C_i/L_i(t),\,C_j/L_j(t)\}$ is below $1$ when an end of the arc is overloaded.
+Memoryless rule: $e_{ij}(t+1)=e_{ij}^0\,m_{ij}(t)$. An arc recovers when its ends are no longer overloaded, and the cascade may never settle.
+No-repair rule: $e_{ij}(t+1)=\min\{e_{ij}(t),\,e_{ij}^0\,m_{ij}(t)\}$. A slowed arc stays slowed, and the cascade always settles. 
+
+\paragraph{Damage.}
+$E_\infty(\alpha,n)$ is the efficiency when the cascade after removing $n$ stops, and $E(G\setminus\{n\})$ is the efficiency right after the removal, before any arc slows.
+Damage $D_\alpha(n)=1-\frac{E_\infty(\alpha,n)}{E_0}$.
+Static damage $1-\frac{E(G\setminus\{n\})}{E_0}$.
+Dynamic damage $\frac{E(G\setminus\{n\})-E_\infty(\alpha,n)}{E_0}$.
+The critical node is $\arg\max_nD_\alpha(n)$.
+
+\paragraph{When a cascade starts.}
+Let $L_i^{(-n)}$ be the load of $i$ at $t=0$, right after $n$ is removed.
+\res{Proposition (no-cascade threshold)} Removing $n$ triggers no cascade iff $\alpha\ge\alpha_c(n)=\max_{i\ne n}L_i^{(-n)}/L_i^0$.
+This is an N-1 check: $L_i^{(-n)}\le C_i$ for every $i$.
+
 
 \end{document}
