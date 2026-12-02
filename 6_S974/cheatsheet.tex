@@ -1,0 +1,585 @@
+\documentclass{article}
+\usepackage{xcolor}
+\definecolor{sectionblue}{HTML}{1781F2}
+\definecolor{subsectionpurple}{HTML}{C158FF}
+
+% --- page ---
+\usepackage{geometry}
+\newlength{\basepaperwidth}\setlength{\basepaperwidth}{5.5in}
+\newlength{\basepaperheight}\setlength{\basepaperheight}{8.5in}
+% Usage: \setpaperscale{<scalar>} scales a 5.5in x 8.5in page
+\newcommand{\setpaperscale}[1]{%
+  \geometry{paperwidth=#1\basepaperwidth, paperheight=#1\basepaperheight,
+            margin=7mm, footskip=5mm}}
+\setpaperscale{1.40}
+
+% --- math ---
+\usepackage{mathtools,amssymb,amsthm}
+\newcommand*{\vertbar}[1][10ex]{\rule[-1ex]{0.5pt}{#1}}
+\newcommand*{\horzbar}{\rule[.5ex]{2.5ex}{0.5pt}}
+\newcommand{\norm}[2]{\left\lVert#1\right\rVert_{#2}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+% equation text size and tight display spacing
+\AtBeginEnvironment{align*}{\footnotesize
+  \setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}%
+  \setlength{\abovedisplayshortskip}{0pt}\setlength{\belowdisplayshortskip}{2pt}}
+
+% --- text ---
+\newcommand{\res}[1]{\textcolor{subsectionpurple}{\textbf{#1.}}}
+% \tableleft{<width fraction>}{<table>}{<text>}: table on the left, text beside it
+\newcommand{\tableleft}[3]{\par\noindent
+  \begin{minipage}[t]{#1\linewidth}\vspace{0pt}\centering #2\end{minipage}\hfill
+  \begin{minipage}[t]{\dimexpr\linewidth-#1\linewidth-1em\relax}\vspace{0pt}\setlength{\parskip}{2pt}#3\end{minipage}\par}
+
+% --- tables ---
+\usepackage{array,booktabs}
+
+% --- compact spacing ---
+\usepackage{setspace}\setstretch{0.95}
+\usepackage[skip=4pt]{parskip} % also sets \parindent to 0pt
+\usepackage{enumitem}
+\setlist{leftmargin=10pt, labelindent=5pt, topsep=0pt, partopsep=0pt,
+         itemsep=5pt, parsep=0pt}
+
+% --- headings ---
+\usepackage{titlesec}
+\titleformat{\section}
+  {\color{sectionblue}\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\color{subsectionpurple}\normalfont\large\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{0.9em plus 0.3ex minus 0.2ex}{0.5ex}
+\titlespacing*{\subsection}{0pt}{0.5em plus 0.2ex minus 0.1ex}{0.5ex}
+\titlespacing*{\paragraph}{0pt}{1.9ex}{0.5em}
+
+% --- code ---
+\usepackage{listings}
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+\lstset{language=Python, frame=tb, aboveskip=3mm, belowskip=3mm,
+  basicstyle=\small\ttfamily, columns=flexible, showstringspaces=false,
+  keywordstyle=\color{blue}, commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve}, breaklines=true, breakatwhitespace=true,
+  tabsize=3}
+
+% --- links (load last) ---
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, filecolor=magenta, urlcolor=cyan}
+
+\title{6.S974 class notes}
+\author{Erich Trieschman}
+\date{2026 Fall semester}
+
+\begin{document}
+
+
+%======================================================================
+\section{Background}
+%======================================================================
+
+\res{Reformulations}
+$\max_{j\in\mathcal J} g_j(x)\le b \iff g_j(x)\le b\;\;\forall j\in\mathcal J$.
+$\min_{x}\max_{j\in\mathcal J} g_j(x)=\min_{x,\,z}\, z$ s.t. $z\ge g_j(x)\;\;\forall j\in\mathcal J$.
+
+\res{Min-cost flow}
+$\min_{f}\ \sum_{(i,j)\in\mathcal E} c_{ij}f_{ij}$ s.t. $\sum_{j\in\delta^+(i)} f_{ij}-\sum_{j\in\delta^-(i)} f_{ji}=b_i\;\;\forall i\in\mathcal V$, $\;0\le f_{ij}\le u_{ij}\;\;\forall (i,j)\in\mathcal E$.
+
+% Theorem (integrality): If $b\in\mathbb Z^{\mathcal V}$ and $u\in\mathbb Z^{\mathcal E}$, then at least one optimal solution $f^*$ has integer coordinates.
+
+Shortest $s$--$t$ path: $c_{ij}$ is length, $b_s=1$, $b_t=-1$, $b_i=0$ otherwise, $u_{ij}=+\infty$.
+Max $s$--$t$ flow: add edge $(t,s)$ with $c_{ts}=-1$, $u_{ts}=+\infty$, $c_{ij}=0\;\forall(i,j)\in\mathcal E$, $b_i=0\;\forall i\in\mathcal V$.
+
+\res{Bayes' rule}
+$q(y\mid x)=\dfrac{q(x,y)}{q(x)} = \dfrac{q(x\mid y)\,q(y)}{\sum_{\hat y\in Y} q(x\mid \hat y)\,q(\hat y)}$.
+\res{Geometric series}
+$\sum_{t=0}^{+\infty}\delta^{t}=\dfrac{1}{1-\delta}$, $\sum_{t=k}^{+\infty}\delta^{t}=\dfrac{\delta^{k}}{1-\delta}$.
+
+%======================================================================
+\section{Lookup}
+%======================================================================
+Strategy $s_i$: a rule that gives an action for every type, history, or information set; $s_i(\theta_i)$ and $s_i(h)$ are actions.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}p{10mm}>{\raggedright\arraybackslash}p{90mm}>{\raggedright\arraybackslash}p{75mm}@{}}
+\toprule
+ & Complete information, moves observed & Private types or unobserved moves \\
+\midrule
+Static & Strategic form game: NE & Bayesian game: BNE \\
+Dynamic & Extensive form game with perfect information, repeated game: SPE & Extensive form game with information sets: weak PBE \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{34mm}>{\raggedright\arraybackslash}p{15mm}>{\raggedright\arraybackslash}p{70mm}>{\raggedright\arraybackslash}p{27mm}>{\raggedright\arraybackslash}p{28mm}@{}}
+\toprule
+Game & Equilibrium & Equilibrium payoff $\ge$ deviation payoff & Payoff conditioned on & For all +($i\in\mathcal I$) \\
+\midrule
+Strategic form & NE $\sigma^*$ &
+$u_i(\sigma_i^*,\sigma_{-i}^*)\ \ge\ u_i(\sigma_i,\sigma_{-i}^*)$ &
+--- &
+$\sigma_i\in\Sigma_i$ \\
+Strategic form, correlated & CE $\pi^*$ &
+$\sum_{s_{-i}\in S_{-i}}\pi^*(s_i,s_{-i})\,[u_i(s_i,s_{-i})-u_i(s_i',s_{-i})]\ \ge\ 0$ &
+$s_i$, with $\pi^*(s_{-i}\mid s_i)$ &
+$s_i,s_i'\in S_i$ \\
+Bayesian & BNE $s^*$ &
+$u_i(s_i^*(\theta_i),s_{-i}^*\mid\theta_i)\ \ge\ u_i(a_i,s_{-i}^*\mid\theta_i)$ &
+$\theta_i$, with $p(\theta_{-i}\mid\theta_i)$ &
+$a_i\in A_i$, $\theta_i\in\Theta_i$ \\
+Extensive form, repeated & SPE $s^*$ &
+$u_i(s_i^*\vert_h,s_{-i}^*\vert_h)\ \ge\ u_i(s_i,s_{-i}^*\vert_h)$ in $\Gamma(h)$ &
+$h$ &
+$s_i$ in $\Gamma(h)$, $h\in H$ \\
+Extensive form, info. sets & weak PBE $(s^*,\mu^*)$ &
+$\sum_{h\in I}\mu_i^*(h\mid I)\,[u_i(s_i^*(I),s^*\mid h)-u_i(a_i,s^*\mid h)]\ \ge\ 0$ &
+$I$, with $\mu_i^*(h\mid I)$ &
+$a_i\in A_i(I)$, $I$ \\
+Routing, nonatomic & WE $f$ &
+$l_{p_1}(f)\ \le\ l_{p_2}(f)$, latency is a cost &
+--- &
+$p_1,p_2\in P_i$ with $f_{p_1}>0$, pair $i$ \\
+Information design & IC signal $q$ &
+$\sum_{\omega\in\Omega}q(a,\omega)\,[u(a,\omega)-u(a',\omega)]\ \ge\ 0$ &
+recommendation $a$, with $\mu_a$ &
+$a,a'\in A$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{Strategic form game}
+%======================================================================
+\res{Nash equilibrium} $\sigma^*$ is a Nash equilibrium iff $u_i(\sigma^*_i, \sigma^*_{-i}) \geq u_i(s_i,\sigma^*_{-i})\;\forall s_i\in S_i,\;\forall i\in\mathcal I$. 
+\textbf{Proposition.} $\sigma^*$ is a Nash equilibrium iff $s_i\in BR_i(\sigma^*_{-i})\;\forall s_i\in\operatorname{supp}(\sigma^*_i),\;\forall i\in\mathcal I$. Then $u_i(s_i,\sigma^*_{-i})$ is equal across $s_i\in\operatorname{supp}(\sigma_i^*)$.
+\textbf{Theorem (Nash).} Every finite strategic-form game has at least one Nash equilibrium in mixed strategies.
+
+\res{Zero-sum} 
+(Von Neumann minmax) $\max_{\sigma_1\in\Sigma_1}\min_{\sigma_2\in\Sigma_2}u_1(\sigma_1,\sigma_2) = \min_{\sigma_2\in\Sigma_2}\max_{\sigma_1\in\Sigma_1}u_1(\sigma_1,\sigma_2)$.
+$(\sigma^*_1,\sigma^*_2)$ Nash Equilibrium if in respective argmax/min of outer problems. 
+\begin{align*}
+    \max_{\sigma_1\in\Sigma_1,\,z}\ z
+    \;\;\text{s.t.}\;\; z\le\sum_{s_1\in S_1}\sigma_1(s_1)\,u_1(s_1,s_2)\;\;\forall s_2\in S_2
+    \qquad\text{and}\qquad
+    \min_{\sigma_2\in\Sigma_2,\,z}\ z
+    \;\;\text{s.t.}\;\; z\ge\sum_{s_2\in S_2}\sigma_2(s_2)\,u_1(s_1,s_2)\;\;\forall s_1\in S_1.
+\end{align*}
+
+\res{Correlated} Every mixed Nash equilibrium is a correlated equilibrium with $\pi(s)=\prod_{i\in\mathcal I}\sigma_i^*(s_i)$. LP for a CE:
+\begin{align*}
+    \max_{\pi\in\Delta(S)}\ \sum_{s\in S}\pi(s)\sum_{i\in\mathcal I}u_i(s)
+    \;\;\text{s.t.}\;\;
+    \sum_{s_{-i}\in S_{-i}}\pi(s_i,s_{-i})\,[u_i(s_i,s_{-i})-u_i(s_i',s_{-i})]\ge 0\;\;\forall s_i,s_i'\in S_i,\;\forall i\in\mathcal I.
+\end{align*}
+
+
+\tableleft{0.13}{%
+{\footnotesize
+\begin{tabular}{c|cc}
+ & $C$ & $A$ \\
+\hline
+$C$ & $6,6$ & $2,7$ \\
+$A$ & $7,2$ & $0,0$ \\
+\end{tabular}}}{%
+\res{Problem format}
+Let $p=\sigma_1(C)$ and $q=\sigma_2(C)$.
+\textbf{Strictly dominated actions.} None: $u_1(A,C)=7>u_1(C,C)=6$ but $u_1(A,A)=0<u_1(C,A)=2$, and the same comparison holds for the columns.
+}
+
+\textbf{Pure NE.} $BR_1(C)=\{A\}\;(7>6)$, $BR_1(A)=\{C\}$, $BR_2(C)=\{A\}$, $BR_2(A)=\{C\}$. NE: $(C,A)$ and $(A,C)$.
+
+
+\textbf{Mixed NE.} Each player is indifferent across its support.
+$u_1(C,\sigma_2)=u_1(A,\sigma_2)$: $6q+2(1-q)=7q+0(1-q)\Rightarrow q=\tfrac23$.
+$u_2(\sigma_1,C)=u_2(\sigma_1,A)$ is the same equation in $p$, so $p=\tfrac23$.
+
+\textbf{CE check} for $\pi(C,C)=\pi(C,A)=\pi(A,C)=\tfrac13$, $\pi(A,A)=0$, player 1.
+After $C$: $\pi(C\mid C)=\frac{\pi(C,C)}{\pi(C,C)+\pi(C,A)}=\tfrac12$, and $\tfrac12(6)+\tfrac12(2)=4\ge\tfrac12(7)+\tfrac12(0)=3.5$.
+After $A$: $\pi(C\mid A)=1$, and $7\ge 6$.
+Player 2 is symmetric, so $\pi$ is a CE.
+
+
+%======================================================================
+\section{Bayesian game}
+%======================================================================
+Type $\theta_i\in\Theta_i$: what player $i$ knows and the other players do not.
+$p$ is the prior over type profiles $\theta=(\theta_i,\theta_{-i})$.
+$u_i(a\mid\theta)$ is player $i$'s payoff for action profile $a$ and type profile $\theta$.
+Strategy profile $s=(s_i)_{i\in\mathcal I}$: one action per player per type.
+BNE is a property of the full profile $s^*$: for every $i\in\mathcal I$ and every $\theta_i\in\Theta_i$, $s_i^*(\theta_i)\in\arg\max_{a_i\in A_i}u_i(a_i,s_{-i}^*\mid\theta_i)$.
+
+\res{Mixed strategy} in $\Delta\big(A_i^{\Theta_i}\big)$: a distribution over pure strategies $s_i$.
+Behavioral strategy $\sigma_i:\Theta_i\to\Delta(A_i)$: a distribution over $A_i$ for every type.
+\textbf{Theorem.} Every Bayesian game with finitely many players, types, and actions has a Bayesian Nash equilibrium in mixed strategies.
+With mixing: $\operatorname{supp}\sigma_i^*(\cdot\mid\theta_i) \subseteq \arg\max_{a_i\in A_i}u_i(a_i,\sigma_{-i}^*\mid\theta_i)\;\forall\theta_i\in\Theta_i,\;\forall i\in\mathcal I$. A type mixes only if it is indifferent.
+
+
+% Interim payoff: the expected payoff of type $\theta_i$ when it plays the action $a_i$ and each other type $\theta_{-i}$ plays the action $s_{-i}(\theta_{-i})$.
+% $u_i(a_i,s_{-i}\mid\theta_i)=\sum_{\theta_{-i}\in\Theta_{-i}}p(\theta_{-i}\mid\theta_i)\cdot u_i\big(a_i,s_{-i}(\theta_{-i})\mid\theta_i,\theta_{-i}\big)$.
+
+\tableleft{0.18}{%
+{\footnotesize
+\begin{tabular}{c|cc}
+\multicolumn{3}{c}{Type $T$}\\
+ & $R$ & $N$ \\
+\hline
+$R$ & $16,18$ & $6,14$ \\
+$N$ & $14,8$ & $0,0$ \\
+\end{tabular}\\[4pt]
+\begin{tabular}{c|cc}
+\multicolumn{3}{c}{Type $F$}\\
+ & $R$ & $N$ \\
+\hline
+$R$ & $-8,-6$ & $-8,0$ \\
+$N$ & $0,-6$ & $0,0$ \\
+\end{tabular}}}{%
+\res{Problem format} Organization 1 is type $T$ or $F$ with $p=\tfrac12$. Organization 2 has one type.
+\textbf{Pure strategies.} One action per type: $s_1=(s_1(T),s_1(F))\in\{RR,RN,NR,NN\}$ and $s_2\in\{R,N\}$.
+\textbf{Each type of organization 1.} $s_1^*(\theta_1)\in\arg\max_{a_1}u_1(a_1,s_2^*\mid\theta_1)$.
+Type $T$: $16>14$ against $R$ and $6>0$ against $N$, so $s_1^*(T)=R$.
+Type $F$: $0>-8$ against $R$ and against $N$, so $s_1^*(F)=N$.
+Each type has a strictly dominant action, so these hold for either $s_2$.
+\textbf{Organization 2.} It has one type, so its belief is the prior. $s_2^*\in\arg\max_{a_2}\sum_{\theta_1}p(\theta_1)\,u_2\big(s_1^*(\theta_1),a_2\mid\theta_1\big)$.
+$a_2=R$: $\tfrac12\,u_2(R,R\mid T)+\tfrac12\,u_2(N,R\mid F)=\tfrac12(18)+\tfrac12(-6)=6$.
+$a_2=N$: $\tfrac12\,u_2(R,N\mid T)+\tfrac12\,u_2(N,N\mid F)=\tfrac12(14)+\tfrac12(0)=7$.
+So $s_2^*=N$.
+}
+\textbf{BNE:} $s_1^*(T)=R$, $s_1^*(F)=N$, $s_2^*=N$.
+\textbf{Mixed BNE.} Same method as a mixed NE; one type at a time.
+
+% A type $\theta_i$ that mixes over $a_i$ and $a_i'$ gets the same interim payoff from both: $u_i(a_i,\sigma_{-i}\mid\theta_i)=u_i(a_i',\sigma_{-i}\mid\theta_i)$.
+
+
+
+%======================================================================
+\section{Extensive form game}
+%======================================================================
+
+History $h^k=(a^1,\dots,a^{k-1})$.
+$A_i(h)$: the actions of player $i$ at $h$.
+Pure strategy $s_i$: an action $s_i(h)\in A_i(h)$ at every nonterminal $h$, including $h$ off the outcome path.
+
+\res{Subgame} $\Gamma(h)$, the game played after $h$, with payoffs inherited from $\Gamma$. $s\vert_h$ is the part of $s$ from $h$ onward.
+SPE is a property of the full profile $s^*$: for every $h\in H$, $s^*\vert_h$ is a Nash equilibrium of $\Gamma(h)$.
+\textbf{Theorem.} Every finite horizon extensive form game with perfect information has a pure strategy SPE. Backward induction finds it.
+
+\tableleft{0.24}{%
+{\footnotesize
+\begin{tabular}{c|cccc}
+ & $CE$ & $CF$ & $DE$ & $DF$ \\
+\hline
+$A$ & $2,1$ & $2,1$ & $3,0$ & $3,0$ \\
+$B$ & $4,2$ & $1,3$ & $4,2$ & $1,3$ \\
+\end{tabular}}}{%
+\res{Problem format}
+Player 1 chooses $A$ or $B$. After $A$, player 2 chooses $C\to(2,1)$ or $D\to(3,0)$. After $B$, player 2 chooses $E\to(4,2)$ or $F\to(1,3)$.
+}
+\textbf{Pure strategies.} One action at every history where the player moves.
+Player 1 at $\emptyset$: $\{A,B\}$. Player 2 at $(A)$ and $(B)$: $\{CE,CF,DE,DF\}$.
+
+\textbf{Backward induction.} Solve the last subgames, replace each by its equilibrium payoffs, and continue toward the initial node.
+$\Gamma(A)$: $u_2(A,C)=1>u_2(A,D)=0\Rightarrow s_2^*((A))=C$.
+$\Gamma(B)$: $u_2(B,F)=3>u_2(B,E)=2\Rightarrow s_2^*((B))=F$.
+$\Gamma(\emptyset)$: $u_1(A,C)=2>u_1(B,F)=1\Rightarrow s_1^*(\emptyset)=A$.
+SPE $s^*=(A,CF)$, outcome $(A,C)$, payoffs $(2,1)$.
+A tie at a node gives one SPE per optimal action.
+\textbf{Strategic form.} 
+$BR_1(CE)=BR_1(DE)=\{B\}$, $BR_1(CF)=BR_1(DF)=\{A\}$, $BR_2(A)=\{CE,CF\}$, $BR_2(B)=\{CF,DF\}$.
+The only pure NE is $(A,CF)$, which is the SPE.
+
+\res{Repeated} stage game played in periods $t$.
+$u_i(s)=\sum_{t=1}^{T}\delta^{t-1}g_i(a^t(s))$, where $a^t(s)$ is the action profile that $s$ produces in period $t$.
+\textbf{One-stage deviation principle.} For a finite-horizon game (or infinite-horizon with bounded payoffs), $s^*$ is an SPE iff no player can gain by deviating from $s^*$ in a single stage and conforming to $s^*$ thereafter.
+\textbf{Theorem.} If the stage game has a unique pure Nash equilibrium $a^*$, then $\Gamma^T$ has a unique SPE: $s_i^*(h^t)=a_i^*$ for every $h^t$ and every $i$.
+Under a trigger strategy, player $i$'s stage payoff is $g_i^c$ in every period if it follows $s^*$. If it deviates once, its stage payoff is $g_i^d$ in that period and $g_i^p$ in every later period. Counting periods from the current one, player $i$ follows 
+    $s^* 
+    \iff\sum_{t=0}^{+\infty}\delta^t g_i^c\ \ge\ g_i^d+\sum_{t=1}^{+\infty}\delta^t g_i^p
+    \quad\iff\quad
+    g_i^c / (1-\delta)\ \ge\ g_i^d+ \delta/(1-\delta)\,g_i^p.$
+
+
+\tableleft{0.28}{%
+{\footnotesize
+\begin{tabular}{c|cc}
+ & Share & Withhold \\
+\hline
+Share & $1,1$ & $-1,2$ \\
+Withhold & $2,-1$ & $0,0$ \\
+\end{tabular}}}{%
+\res{Problem format} Repeated stage game.
+\textbf{Stage game NE.} Withhold strictly dominates Share, $2>1$ and $0>-1$. NE: (Withhold, Withhold).
+}
+\textbf{$\Gamma^T$:} The stage game has a unique pure NE, so the unique SPE is $s_i^*(h^t)=$ Withhold for every $h^t$, and $u_i(s^*)=\sum_{t=1}^{T}\delta^{t-1}\cdot 0=0$.
+\textbf{$\Gamma^\infty$, grim trigger.} $s_i^*(h^t)=$ Share if no player has withheld before period $t$, and Withhold otherwise.
+Check one deviation in each case, counting periods from the current one.
+No earlier Withhold: following gives $\sum_{t=0}^{+\infty}\delta^t\cdot 1=\frac{1}{1-\delta}$, and Withhold once gives $2+\sum_{t=1}^{+\infty}\delta^t\cdot 0=2$, so player $i$ follows iff $\delta\ge\tfrac12$.
+After a Withhold: following gives $0$, and Share once gives $-1+0=-1$.
+Grim trigger is an SPE iff $\delta\ge\tfrac12$.
+
+
+%======================================================================
+\section{Extensive form game with information sets}
+%======================================================================
+Information set $I$: a set of histories that the player who moves there cannot tell apart. That player chooses one action $s_i(I)\in A_i(I)$ for all of $I$.
+Belief $\mu_i(h\mid I)$: the probability that player $i$ assigns to being at history $h$, given that $I$ is reached.
+$P(h)$: the probability that Nature and $s$ produce $h$.
+On-path $I$: $\sum_{h\in I}P(h)>0$.
+$u_i(a_i,s\mid h)$: player $i$'s payoff when the game is at $h$, player $i$ plays $a_i$, and all players follow $s$ afterward.
+
+\res{Weak PBE} An assessment $(s^*,\mu^*)$ that satisfies sequential rationality and belief consistency.
+Sequential rationality, at every $I$: $s_i^*(I)\in\arg\max_{a_i\in A_i(I)}\sum_{h\in I}\mu_i^*(h\mid I)\,u_i(a_i,s^*\mid h)$.
+Belief consistency, at every on-path $I$: $\mu_i^*(h\mid I)=P(h)\big/\sum_{h'\in I}P(h')$.
+Off-path $I$: choose any $\mu_i^*(\cdot\mid I)$.
+SPE tests $s^*$ only at a history where a subgame starts. Weak PBE tests $s^*$ at every $I$.
+
+\res{Signaling game} Nature draws the sender's type $\theta_1\sim p$. The sender learns $\theta_1$ and sends $m$. The receiver sees $m$ and chooses $a$.
+$\sigma_1(m\mid\theta_1)$: the probability that type $\theta_1$ sends $m$.
+A weak PBE is $(s_1^*,s_2^*,\mu_2^*)$ with three conditions.
+\begin{align*}
+    \text{Receiver after every } m:\quad s_2^*(m)\in\arg\max_{a}\sum_{\theta_1\in\Theta_1}\mu_2^*(\theta_1\mid m)\,u_2(m,a\mid\theta_1), &&
+    \text{Sender for every } \theta_1:\quad  s_1^*(\theta_1)\in\arg\max_{m}u_1\big(m,s_2^*(m)\mid\theta_1\big),\\
+    \text{Belief after every sent } m:\quad  \mu_2^*(\theta_1\mid m)= \sigma_1^*(m\mid\theta_1)\,p(\theta_1) / P(m).
+\end{align*}
+Separating: each type sends a different $m$, so $\mu_2^*(\theta_1\mid m)\in\{0,1\}$ after every sent $m$. Every $m$ is on-path.
+Pooling: both types send the same $m$, so $\mu_2^*(\theta_1\mid m)=p(\theta_1)$. The unsent message is off-path.
+
+% Assessment $(s,\mu)$: a strategy profile $s$ and a belief $\mu_i(\cdot\mid I)$ at every information set.
+% The sender has one information set per type. The receiver has one per message, with belief $\mu_2(\theta_1\mid m)$.
+\res{Problem format}
+Sender type $H$ or $L$ with $p(H)=\tfrac13$. Rows are the message $m$, columns are the receiver's action $a$.
+\tableleft{0.18}{%
+{\footnotesize
+\begin{tabular}{c|cc}
+\multicolumn{3}{c}{Type $H$}\\
+ & $D$ & $R$ \\
+\hline
+$C$ & $2,2$ & $-1,0$ \\
+$N$ & $3,2$ & $0,0$ \\
+\end{tabular}\\[4pt]
+\begin{tabular}{c|cc}
+\multicolumn{3}{c}{Type $L$}\\
+ & $D$ & $R$ \\
+\hline
+$C$ & $-1,-2$ & $-4,0$ \\
+$N$ & $3,-2$ & $0,0$ \\
+\end{tabular}}}{%
+\textbf{Pooling on $N$}, $s_1(H)=s_1(L)=N$.
+Belief after $N$: $\mu_2(H\mid N)=p(H)=\tfrac13$.
+Receiver after $N$: $D$ gives $\tfrac13(2)+\tfrac23(-2)=-\tfrac23<0$, which $R$ gives, so $s_2(N)=R$.
+Message $C$ is off-path.
+Choose $s_2(C)$ and $\mu_2(H\mid C)$ such that both types prefer $N$ to $C$, and $s_2(C)$ is a best response under $\mu_2(H\mid C)$.
+With $s_2(C)=D$: $u_1(C,D\mid H)=2>u_1(N,R\mid H)=0$, so type $H$ deviates to $C$ and $D$ fails.
+With $s_2(C)=R$: $u_1(N,R\mid H)=0\ge u_1(C,R\mid H)=-1$ and $u_1(N,R\mid L)=0\ge u_1(C,R\mid L)=-4$.
+$R$ is a best response after $C$ iff $2\mu_2(H\mid C)-2\big(1-\mu_2(H\mid C)\big)\le 0\iff\mu_2(H\mid C)\le\tfrac12$.
+}
+Weak PBE: $s_1^*(H)=s_1^*(L)=N$, $s_2^*(C)=s_2^*(N)=R$, $\mu_2^*(H\mid N)=\tfrac13$, $\mu_2^*(H\mid C)\le\tfrac12$.
+
+\textbf{Separating}, $s_1(H)=C$, $s_1(L)=N$.
+Beliefs: $\mu_2(H\mid C)=1$ and $\mu_2(H\mid N)=0$.
+Receiver after $C$: $u_2(C,D\mid H)=2>u_2(C,R\mid H)=0\Rightarrow s_2(C)=D$.
+Receiver after $N$: $u_2(N,D\mid L)=-2<u_2(N,R\mid L)=0\Rightarrow s_2(N)=R$.
+Sender, type $H$: $u_1(C,D\mid H)=2\ge u_1(N,R\mid H)=0$. Sender, type $L$: $u_1(N,R\mid L)=0\ge u_1(C,D\mid L)=-1$.
+Weak PBE: $s_1^*(H)=C$, $s_1^*(L)=N$, $s_2^*(C)=D$, $s_2^*(N)=R$, $\mu_2^*(H\mid C)=1$, $\mu_2^*(H\mid N)=0$.
+
+
+%======================================================================
+\section{Information design: signaling with commitment}
+%======================================================================
+State $\omega\in\Omega$ with prior $\mu_0$. Signal rule $\pi(s\mid\omega)$.
+Sender publicly commits to $\pi$ before $\omega$ is drawn.
+Nature draws $\omega\sim\mu_0$ and $s\sim\pi(\cdot\mid\omega)$. Receiver sees $s$ and chooses $a\in A$.
+Payoffs: $v(a,\omega)$ for Sender and $u(a,\omega)$ for Receiver.
+
+$P(s)=\sum_{\omega\in\Omega}\pi(s\mid\omega)\,\mu_0(\omega)$.
+$\mu_s(\omega)=\pi(s\mid\omega)\,\mu_0(\omega)/P(s)$.
+$\tau(\mu_s)=P(s)$: the distribution of posteriors that $\pi$ produces.
+$a^*(\mu)\in\arg\max_{a\in A}E_\mu[u(a,\omega)]$: Receiver's best action at belief $\mu$. 
+$v(\mu)=E_\mu\big[v(a^*(\mu),\omega)\big]$: Sender's expected payoff when Receiver holds belief $\mu$.
+$V(\mu)$: the concave closure of $v(\mu)$, the smallest concave function with $V(\mu)\ge v(\mu)$ at every $\mu$. Two states: $V(\mu_0)$ is the height at $\mu_0$ of the highest line between two points on graph of $v$.
+% The lecture writes $\hat a(\mu)$ and $\hat v(\mu)$ for $a^*(\mu)$ and $v(\mu)$.
+
+\res{Bayes plausibility} $E_\tau[\mu]=\sum_{s}P(s)\,\mu_s=\mu_0$. A signal splits the prior into posteriors that average to the prior.
+The signal that produces $\tau$ is $\pi(s\mid\omega)=\mu_s(\omega)\,P(s)/\mu_0(\omega)$.
+
+\res{Sender's problem} $\max_\tau E_\tau[v(\mu)]$ s.t. $E_\tau[\mu]=\mu_0$, which is $\max\sum_{s}P(s)\,v(\mu_s)$ over $\mu_s$ and $P(s)$ s.t. $\sum_{s}P(s)\,\mu_s=\mu_0$.
+Its value is $V(\mu_0)$.
+With no information, Sender gets $v(\mu_0)$. Sender benefits from persuasion iff $V(\mu_0)>v(\mu_0)$. If $v$ is concave, Sender does not benefit. If $v$ is convex, full revelation is optimal.
+Any signal weakly improves Receiver's expected payoff relative to no information.
+
+\res{LP for finite $A$} Each realization is a recommended action $a$. Choose $q(a,\omega)=\mu_0(\omega)\,\pi(a\mid\omega)$.
+\begin{align*}
+    \max_{q\ge 0}\ \sum_{a\in A}\sum_{\omega\in\Omega}q(a,\omega)\,v(a,\omega)
+    \;\;\text{s.t.}\;\;
+    \sum_{a\in A}q(a,\omega)=\mu_0(\omega)\;\;\forall\omega\in\Omega,
+    \qquad
+    \sum_{\omega\in\Omega}q(a,\omega)\,[u(a,\omega)-u(a',\omega)]\ge 0\;\;\forall a,a'\in A.
+\end{align*}
+
+\res{Problem format}
+School (Sender) and company (Receiver). $\Omega=\{G,M\}$, $\mu_0(G)=\tfrac12$, realizations $+$ and $-$, and $\mu=\mu(G)$.
+Hiring ($a=1$) gives the company $1$ if $G$ and $-2$ if $M$, and gives the school $1$. Rejecting ($a=0$) gives both $0$.
+\textbf{Receiver.} The company hires iff $\mu\cdot 1+(1-\mu)(-2)=3\mu-2\ge 0\iff\mu\ge\tfrac23$. So $v(\mu)=1$ if $\mu\ge\tfrac23$, and $0$ otherwise.
+
+\textbf{Without commitment.}
+Then the school sends $s$ in both states.
+Then $\mu_s=\mu_0(G)=\tfrac12<\tfrac23$, and the company rejects after $s$, and the school gets $v(\mu_0)=0$.
+
+\textbf{With commitment.} The highest line over $\mu_0=\tfrac12$ joins $(0,v(0))=(0,0)$ and $(\tfrac23,v(\tfrac23))=(\tfrac23,1)$.
+So the posteriors are $\mu_-=0$ and $\mu_+=\tfrac23$, and $V(\mu)=\min\{\tfrac32\mu,1\}$.
+Bayes plausibility: $P(+)\cdot\tfrac23+P(-)\cdot 0=\tfrac12\Rightarrow P(+)=\tfrac34$, and $E_\tau[v(\mu)]=\tfrac34\cdot 1+\tfrac14\cdot 0=\tfrac34=V(\tfrac12)$.
+Signal from $\tau$: $\pi(+\mid G)=\frac{\mu_+(G)\,P(+)}{\mu_0(G)}=\frac{\frac23\cdot\frac34}{\frac12}=1$ and $\pi(+\mid M)=\frac{\mu_+(M)\,P(+)}{\mu_0(M)}=\frac{\frac13\cdot\frac34}{\frac12}=\tfrac12$.
+
+\textbf{Sender condition.} Under the optimal signal, the school in state $M$ sends $-$ with probability $\tfrac12$ and gets $0$. Sending $+$ gives $1$. The optimal signal fails the sender condition, so the school needs commitment to get $\tfrac34$.
+School's payoff: $0$ without commitment, $\tfrac12$ with full revelation, $\tfrac34$ with the optimal signal. Company's payoff: $0$, $\tfrac12$, $0$.
+
+
+%======================================================================
+\section{Routing game}
+%======================================================================
+\res{Formulation} Instance $(G,r,l)$: directed graph $G=(\mathcal V,\mathcal E)$, rate $r_i>0$ for each origin-destination pair $i$, and a latency $l_e(\cdot)$ on each edge.
+\textbf{Loop.}
+(1) Drivers choose paths. Flow $f$: the mass $f_p\ge 0$ on each path $p\in P_i$ of each pair $i$ with $f: \sum_{p\in P_i}f_p=r_i$ for every pair $i$.
+(2) Paths overlap on edges. Edge flow $f_e=\sum_{\{p\,:\,e\in p\}}f_p$.
+(3) Edge flow sets edge latency, $l_e(f_e)$.
+(4) Edge latencies add up along a path. Path latency $l_p(f)=\sum_{e\in p}l_e(f_e)$.
+(5) Drivers of pair $i$ compare $l_p(f)$ across $p\in P_i$ and choose a path with the smallest latency.
+\textbf{Cost.} $C(f)=\sum_{p\in P}l_p(f)\,f_p=\sum_{e\in\mathcal E}l_e(f_e)\,f_e$.
+Edge cost $c_e(f_e)=l_e(f_e)\,f_e$.
+Marginal cost $l_e^*(f_e)=c_e'(f_e)=l_e(f_e)+l_e'(f_e)\,f_e$.
+$l_p^*(f)=\sum_{e\in p}l_e^*(f_e)$.
+
+\res{Wardrop equilibrium (WE)} $l_{p_1}(f)\le l_{p_2}(f)$ for every pair $i$ and every $p_1,p_2\in P_i$ with $f_{p_1}>0$.
+The used paths of a pair have equal latency.
+A WE exists, and all WE have the same $C(f)$.
+
+\res{Social optimum} A feasible flow $f$ that minimizes $C(f)$.
+It solves $\min_{f\geq0}\sum_{e\in\mathcal E}c_e(f_e)$ s.t. $\sum_{p\in P_i}f_p=r_i\;\forall i$, $\;f_e=\sum_{\{p\,:\,e\in p\}}f_p$.
+\textbf{Lemma.} A feasible $f$ is socially optimal iff $l_{p_1}^*(f)\le l_{p_2}^*(f)$ for every pair $i$ and every $p_1,p_2\in P_i$ with $f_{p_1}>0$.
+\textbf{Corollary.} If $l_e(f_e)\,f_e$ is convex for every $e$, $f$ is socially optimal for $(G,r,l)$ iff it is a WE for $(G,r,l^*)$.
+
+\res{Externality} $l_e^*(f_e)-l_e(f_e)=l_e'(f_e)\,f_e$: the added latency that one more unit of flow puts on the flow already on $e$.
+A driver at step 5 compares $l_p$, and $l_p$ leaves the externality out.
+% A toll equal to the externality on each edge makes the WE socially optimal.
+Braess paradox: a new edge never increases the socially optimal cost but can increase the WE cost.
+
+\res{Problem format}
+A unit mass chooses path 1 with $l_1(f_1)=f_1$ or path 2 with $l_2=1$.
+Each path is one edge, so $f_p=f_e$ and $l_p=l_e$.
+\textbf{WE.} $l_1(f_1)=f_1<1=l_2$ for every $f_1<1$, so drivers on path 2 switch to path 1 and $f_1=1$.
+Check at $f_1=1$: path 1 carries flow and $l_1(1)=1\le l_2=1$. $C=1\cdot 1=1$.
+\textbf{Social optimum.} $l_1^*(f_1)=f_1+1\cdot f_1=2f_1$ and $l_2^*=1$, so $2f_1=1\Rightarrow f_1=\tfrac12$. $C=\tfrac12\cdot\tfrac12+\tfrac12\cdot 1=\tfrac34$.
+
+\res{Bayesian routing game} A unit mass chooses path 1 with $l_1=\theta$ or path 2 with $l_2(f_2)=\tfrac13+2f_2$. State $\theta\in\{0,1\}$ with $P(\theta=1)=p$.
+A platform observes $\theta$ and commits to a rule $(q_0,q_1)$: each driver gets a private recommendation $r\in\{1,2\}$ with $q_\theta=P(r=2\mid\theta)$, so $f_2=q_\theta$ if all drivers follow.
+The rule is a Bayes correlated equilibrium if following $r$ is optimal for a driver, given its posterior and given that the other drivers follow.
+
+\textbf{Social optimum.} $\theta=0$: $f_2=0$. $\theta=1$: $l_2^*(f_2)=\tfrac13+4f_2=1=l_1^*\Rightarrow f_2=\tfrac16$, $C=\tfrac{17}{18}$. $E_\theta[C]=\tfrac{17}{18}\,p$.
+
+\textbf{Full information.} $\theta=0$: $f_2=0$. $\theta=1$: $l_2(f_2)=\tfrac13+2f_2=1=l_1\Rightarrow f_2=\tfrac13$, $C=1$. $E_\theta[C]=p$.
+
+\textbf{No information.} $l_2(f_2)=\tfrac13+2f_2=E[\theta]=p\Rightarrow f_2=\tfrac{p}{2}-\tfrac16$ for $p\ge\tfrac13$. $E_\theta[C]=p$.
+
+\textbf{IC test.} The platform wants the socially optimal flows, so it sets $q_\theta$ to the socially optimal $f_2$ in state $\theta$: $(q_0,q_1)=(0,\tfrac16)$.
+A driver told $r$ compares the recommended path with the other path, in expectation over $\theta$.
+Each state contributes $P(\theta)\cdot P(r\mid\theta)\cdot[l_r-l_{r'}]$ at $f_2=q_\theta$, and the driver follows $r$ if the sum is $\le 0$.
+\begin{align*}
+    \textbf{Told }r=1:&\quad \underbrace{(1-p)}_{P(\theta=0)}\cdot\underbrace{1}_{P(r=1\mid\theta=0)}\cdot\underbrace{\big(0-\tfrac13\big)}_{l_1-l_2\text{ at }f_2=0}+\underbrace{p}_{P(\theta=1)}\cdot\underbrace{\tfrac56}_{P(r=1\mid\theta=1)}\cdot\underbrace{\big(1-\tfrac23\big)}_{l_1-l_2\text{ at }f_2=\frac16}=\tfrac{11p-6}{18}\le 0\iff p\le\tfrac{6}{11},\\
+    \textbf{Told }r=2:&\quad (1-p)\cdot0 \cdot \big(\tfrac13-0\big) + p\cdot \tfrac16 \cdot \big(\tfrac23-1\big) =-\tfrac{p}{18}\le 0\text{ for every }p.
+\end{align*}
+\textbf{Proposition.} The socially optimal rule $(q_0,q_1)=(0,\tfrac16)$ is a Bayes correlated equilibrium iff $p\le\tfrac{6}{11}$.
+
+%======================================================================
+\section{Learning and planning}
+%======================================================================
+\res{Fictitious play}
+$\eta_i^t(s_{-i}) = \#\{s_{-i}\}$ before $t$.
+Belief $\mu_i^t(s_{-i})=\eta_i^t(s_{-i})\big/\sum_{\bar s_{-i}\in S_{-i}}\eta_i^t(\bar s_{-i})$.
+Rule: $s_i^t\in\arg\max_{s_i\in S_i}u_i(s_i,\mu_i^t)$.
+\textbf{Theorem.} If the empirical frequency of every $s_i$ tends to $\sigma_i(s_i)$ (convergence in the time-average sense), then $\sigma$ is a NE (e.g., matching pennies).
+\textbf{Theorem.} Fictitious play converges in the time-average sense in two-player zero-sum games, two-player games with at most two strategies each (and a few other types).
+It can fail to converge.
+
+\res{Learning from actions}
+Learner holds a belief $\mu_t$ about an unknown outcome law $Q(\cdot\mid a)$ from action $a\in A$.
+\textbf{Loop.} choose $a_t$ from $\mu_t$, observe $y_t\sim Q(\cdot\mid a_t)$, update $\mu_{t+1}$ by Bayes' rule.
+Trap: An action that looks worse is not played, so the belief about it never changes.
+\textbf{Self-confirming equilibrium} $(\sigma,\hat Q)$: the rest point of the trap. $\sigma(a)$ is the long-run share of periods in which $a$ is played, and $\hat Q(\cdot\mid a)$ is the learner's predicted outcome law for $a$.
+Optimality: $\sigma(a)>0\Rightarrow a\in\arg\max_{a'}E_{\hat Q(\cdot\mid a')}[u(a',y)]$.
+Consistency: $\sigma(a)>0\Rightarrow\hat Q(\cdot\mid a)=Q(\cdot\mid a)$.
+The prediction of an unplayed action is unrestricted.
+\textbf{Regret.} $R_T=\sum_a\Delta_a\,E[N_T(a)]$: the expected number of plays $N_T(a)$ of each worse action times its gap $\Delta_a$ to the best action.
+A rule that can trap has regret linear in $T$, $\approx\Delta\cdot\Pr(\text{trapped})\cdot T$.
+
+\res{Rules}
+\textbf{Myopic}: plays the best action under the mean of $\mu_t$. Regret is linear.
+\textbf{Committed experiment.} plays a fixed action for the first $m$ periods, then myopic. It stops exploring after period $m$, and a heavier prior needs a larger $m$. Regret is linear with a smaller slope.
+\textbf{Thompson sampling.} plays the best action under one fresh draw $\tilde\theta_t\sim\mu_t$, so each action is played with the probability that it is the best. Regret is $O(\ln T)$.
+\textbf{Optimism.} plays the action with the largest observed mean plus bonus $\sqrt{2\ln t/n_a}$. The bonus of an unplayed action grows with $\ln t$. Regret is $O(\ln T)$.
+
+\res{Problem format}
+Ship: $S$ costs $c_S+\ell\cdot 1\{\text{hit}\}$ with unknown hit rate $q$, and $L$ costs a known $c_L$. $S$ is the better route iff $q<\bar q=(c_L-c_S)/\ell$. Only a trip on $S$ gives data.
+Belief: prior $\text{Beta}(\alpha,\beta)$. After $n$ trips on $S$ with $h$ hits, the posterior is $\text{Beta}(\alpha+h,\beta+n-h)$ with mean $\hat q=\frac{\alpha+h}{\alpha+\beta+n}$.
+Myopic: sails $S$ iff $\hat q<\bar q$. Quit line: $\hat q\ge\bar q\iff h\ge c(n)=\bar q(\alpha+\beta+n)-\alpha$.
+Thompson: $\Pr(\text{sail }S)=\mu_t(\theta<\bar q)$.
+Optimism: sails $S$ iff $\underline q_t=\max\big\{0,\frac hn-\sqrt{\frac{2\ln t}{n}}\big\}<\bar q$, subtracted bonus because a lower hit rate is better.
+Self-confirming equilibria: always $L$ with any $\hat q\ge\bar q$, and always $S$ with $\hat q=q$ when $q<\bar q$.
+
+\res{Planning with a model}
+\textbf{MDP}: states $X$, actions $A$, transitions $P(x'\mid x,a)$, expected costs $c(x,a)$, discount $\delta\in(0,1)$. Minimize $E\big[\sum_{t\ge 0}\delta^tC_t\big]$.
+\textbf{Valid state}: equal states give, for every action, the same expected cost and next-state probabilities.
+\textbf{Value of a policy} $\pi:X\to A$: $V^\pi(x)=c(x,\pi(x))+\delta\sum_{x'}P(x'\mid x,\pi(x))\,V^\pi(x')$.
+
+\textbf{Bellman equation:} $V^*(x)=\min_{a\in A}\big\{c(x,a)+\delta\sum_{x'}P(x'\mid x,a)\,V^*(x')\big\}$.
+(Theorem) $V^*$ is its unique solution, and a stationary policy that takes a minimizing action in every state is optimal.
+\textbf{Value iteration}: $V_0=0$, $V_{k+1}(x)=\min_{a}\big\{c(x,a)+\delta\sum_{x'}P(x'\mid x,a)\,V_k(x')\big\}$.
+(Theorem) $\max_x|V_{k+1}(x)-V^*(x)|\le\delta\max_x|V_k(x)-V^*(x)|$. With a finite horizon of $K$ stages, $K$ steps of backward induction are exact.
+
+\textbf{Q-factor:} $Q^\pi(x,a)=c(x,a)+\delta\sum_{x'}P(x'\mid x,a)\,V^\pi(x')$, the cost of taking $a$ once and then following $\pi$.
+(Theorem) If $\pi'(x)\in\arg\min_aQ^\pi(x,a)$ in every state, then $V^{\pi'}\le V^\pi$. (Theorem) $\pi$ is optimal if $\pi$ minimizes in every state.
+\textbf{Policy iteration:} compute $V^{\pi_i}$, set $\pi_{i+1}(x)\in\arg\min_aQ^{\pi_i}(x,a)$, stop when $\pi_{i+1}=\pi_i$.
+\textbf{Theorem.} It stops after finitely many rounds at an optimal policy.
+
+\res{Q-learning}
+Assume $P$ and $\bar u$ and apply the Bellman equation to samples.
+$Q^*(x,a)=\bar u(x,a)+\delta\sum_{x'}P(x'\mid x,a)\,V^*(x')$ with $V^*(x)=\max_aQ^*(x,a)$, and $\pi^*(x)\in\arg\max_aQ^*(x,a)$.
+Update from one sample $(x_t,a_t,u_t,x_{t+1})$: $Q_{t+1}(x_t,a_t)=Q_t(x_t,a_t)+\alpha_t\big(u_t+\delta\max_{a'}\{Q_t(x_{t+1},a')\}-Q_t(x_t,a_t)\big)$.
+Trap again: an entry that is never tried is never updated. So the rule that picks $a_t$ must keep trying every action: $\varepsilon$-greedy, or softmax $\beta_\tau(Q)(a)=e^{Q(a)/\tau}\big/\sum_de^{Q(d)/\tau}$, a best response as $\tau\to 0$ and uniform as $\tau\to\infty$.
+
+%======================================================================
+\section{Cascading failures and extreme events}
+%======================================================================
+\res{Network}
+Arc $(i,j)$ has efficiency $e_{ij}\in(0,1]$ and length $1/e_{ij}$.
+Pair efficiency $\epsilon_{ij}$: $1$ over the length of the shortest path from $i$ to $j$.
+Network efficiency $E=\frac{1}{N(N-1)}\sum_{i\ne j}\epsilon_{ij}$.
+\textbf{Load and capacity.}
+Load $L_i=\sum_{s\ne t,\ s,t\ne i}\sigma_{st}(i)/\sigma_{st}$: the number of shortest $s$--$t$ paths through $i$ over the number of shortest $s$--$t$ paths.
+Capacity $C_i=\alpha L_i^0$, with tolerance $\alpha\ge 1$.
+Node $i$ is overloaded when $L_i>C_i$.
+
+\res{Cascade}
+Node $n$ is removed, and two steps repeat. Step 1: find the shortest paths with $e_{ij}(t)$, and from them the loads $L_i(t)$.
+Step 2: update every arc with $m_{ij}(t)=\min\{1,\,C_i/L_i(t),\,C_j/L_j(t)\}$.
+Memoryless rule: $e_{ij}(t+1)=e_{ij}^0\,m_{ij}(t)$. The cascade may never settle.
+No-repair rule: $e_{ij}(t+1)=\min\{e_{ij}(t),\,e_{ij}^0\,m_{ij}(t)\}$. The cascade always settles.
+\textbf{Damage.}
+$E_\infty(\alpha,n)$: the efficiency when the cascade stops. $E(G\setminus\{n\})$: the efficiency right after the removal, before any arc slows.
+Damage $D_\alpha(n)=1-E_\infty(\alpha,n)/E_0$.
+Static damage $1-E(G\setminus\{n\})/E_0$.
+\textbf{Proposition.} Removing $n$ triggers no cascade iff $\alpha\ge\alpha_c(n)=\max_{i\ne n}\Gamma_{ni}$.
+
+
+
+\res{Active sampling}
+Active sampling chooses the next weather input $\mathbf x$ at which to evaluate the loss $q$, where Monte Carlo draws it from $p_{\mathbf x}$.
+Surrogate: the loss at every $\mathbf x$ is normal, conditioned on the losses already evaluated (closed form). Its mean $\mu(\mathbf x)$ is the predicted loss, and its variance $\sigma^2(\mathbf x)$ is near $0$ at evaluated inputs.
+Next input: $\arg\max_{\mathbf x}a(\mathbf x)$ for an acquisition function $a$.
+Uncertainty sampling: $a=\sigma^2(\mathbf x)$. It ignores $p_{\mathbf x}$, so it chooses inputs that almost never occur.
+IVR: $a$ is the decrease in $\int\sigma^2\,p_{\mathbf x}\,d\mathbf x$. It chooses likely inputs, so it misses the tail of the pdf of $q$.
+Likelihood ratio $w(\mathbf x)=p_{\mathbf x}(\mathbf x)/p_\mu(\mu(\mathbf x))$, where $p_\mu$ is the pdf of the predicted loss: large where the input is likely and the predicted loss is rare.
+US-LW: $a=\sigma^2(\mathbf x)\,w(\mathbf x)$. IVR-LW: IVR with $w$ in place of $p_{\mathbf x}$.
+
+\end{document}
