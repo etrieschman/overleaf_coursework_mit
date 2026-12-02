@@ -97,6 +97,7 @@ $\sum_{t=0}^{+\infty}\delta^{t}=\dfrac{1}{1-\delta}$, $\sum_{t=k}^{+\infty}\delt
 \section{Lookup}
 %======================================================================
 Strategy $s_i$: a rule that gives an action for every type, history, or information set; $s_i(\theta_i)$ and $s_i(h)$ are actions.
+\vspace{-1em}
 
 \begin{center}
 \footnotesize
@@ -179,27 +180,27 @@ $(\sigma^*_1,\sigma^*_2)$ Nash Equilibrium if in respective argmax/min of outer 
 \tableleft{0.13}{%
 {\footnotesize
 \begin{tabular}{c|cc}
- & $C$ & $A$ \\
+ & $L$ & $R$ \\
 \hline
-$C$ & $6,6$ & $2,7$ \\
-$A$ & $7,2$ & $0,0$ \\
+$U$ & $6,6$ & $2,7$ \\
+$D$ & $7,2$ & $0,0$ \\
 \end{tabular}}}{%
 \res{Problem format}
-Let $p=\sigma_1(C)$ and $q=\sigma_2(C)$.
-\textbf{Strictly dominated actions.} None: $u_1(A,C)=7>u_1(C,C)=6$ but $u_1(A,A)=0<u_1(C,A)=2$, and the same comparison holds for the columns.
+Let $p=\sigma_1(U)$ and $q=\sigma_2(L)$.
+\textbf{Strictly dominated actions.} None: $u_1(D,L)=7>u_1(U,L)=6$ but $u_1(D,R)=0<u_1(U,R)=2$, and $u_2(U,R)=7>u_2(U,L)=6$ but $u_2(D,R)=0<u_2(D,L)=2$.
 }
 
-\textbf{Pure NE.} $BR_1(C)=\{A\}\;(7>6)$, $BR_1(A)=\{C\}$, $BR_2(C)=\{A\}$, $BR_2(A)=\{C\}$. NE: $(C,A)$ and $(A,C)$.
-
+\textbf{Pure NE.} $BR_1(L)=\{D\}\;(7>6)$, $BR_1(R)=\{U\}$, $BR_2(U)=\{R\}$, $BR_2(D)=\{L\}$. NE: $(U,R)$ and $(D,L)$.
 
 \textbf{Mixed NE.} Each player is indifferent across its support.
-$u_1(C,\sigma_2)=u_1(A,\sigma_2)$: $6q+2(1-q)=7q+0(1-q)\Rightarrow q=\tfrac23$.
-$u_2(\sigma_1,C)=u_2(\sigma_1,A)$ is the same equation in $p$, so $p=\tfrac23$.
+$u_1(U,\sigma_2)=u_1(D,\sigma_2)$: $6q+2(1-q)=7q+0(1-q)\Rightarrow q=\tfrac23$.
+$u_2(\sigma_1,L)=u_2(\sigma_1,R)$: $6p+2(1-p)=7p+0(1-p)\Rightarrow p=\tfrac23$.
 
-\textbf{CE check} for $\pi(C,C)=\pi(C,A)=\pi(A,C)=\tfrac13$, $\pi(A,A)=0$, player 1.
-After $C$: $\pi(C\mid C)=\frac{\pi(C,C)}{\pi(C,C)+\pi(C,A)}=\tfrac12$, and $\tfrac12(6)+\tfrac12(2)=4\ge\tfrac12(7)+\tfrac12(0)=3.5$.
-After $A$: $\pi(C\mid A)=1$, and $7\ge 6$.
-Player 2 is symmetric, so $\pi$ is a CE.
+\textbf{CE check} for $\pi(U,L)=\pi(U,R)=\pi(D,L)=\tfrac13$, $\pi(D,R)=0$.
+Player 1 told $U$: $P(L\mid U)=\frac{\pi(U,L)}{\pi(U,L)+\pi(U,R)}=\tfrac12$. Follow $U$: $\tfrac12(6)+\tfrac12(2)=4$. Deviate to $D$: $\tfrac12(7)+\tfrac12(0)=3.5$. $4\ge 3.5$.
+Player 1 told $D$: $P(L\mid D)=1$. Follow $D$: $u_1(D,L)=7$. Deviate to $U$: $u_1(U,L)=6$. $7\ge 6$.
+Repeat for Player 2 told $L$ and $R$.
+All four hold, so $\pi$ is a CE.
 
 
 %======================================================================
@@ -243,10 +244,10 @@ Type $T$: $16>14$ against $R$ and $6>0$ against $N$, so $s_1^*(T)=R$.
 Type $F$: $0>-8$ against $R$ and against $N$, so $s_1^*(F)=N$.
 Each type has a strictly dominant action, so these hold for either $s_2$.
 \textbf{Organization 2.} It has one type, so its belief is the prior. $s_2^*\in\arg\max_{a_2}\sum_{\theta_1}p(\theta_1)\,u_2\big(s_1^*(\theta_1),a_2\mid\theta_1\big)$.
+}
 $a_2=R$: $\tfrac12\,u_2(R,R\mid T)+\tfrac12\,u_2(N,R\mid F)=\tfrac12(18)+\tfrac12(-6)=6$.
 $a_2=N$: $\tfrac12\,u_2(R,N\mid T)+\tfrac12\,u_2(N,N\mid F)=\tfrac12(14)+\tfrac12(0)=7$.
 So $s_2^*=N$.
-}
 \textbf{BNE:} $s_1^*(T)=R$, $s_1^*(F)=N$, $s_2^*=N$.
 \textbf{Mixed BNE.} Same method as a mixed NE; one type at a time.
 
@@ -333,7 +334,7 @@ $u_i(a_i,s\mid h)$: player $i$'s payoff when the game is at $h$, player $i$ play
 Sequential rationality, at every $I$: $s_i^*(I)\in\arg\max_{a_i\in A_i(I)}\sum_{h\in I}\mu_i^*(h\mid I)\,u_i(a_i,s^*\mid h)$.
 Belief consistency, at every on-path $I$: $\mu_i^*(h\mid I)=P(h)\big/\sum_{h'\in I}P(h')$.
 Off-path $I$: choose any $\mu_i^*(\cdot\mid I)$.
-SPE tests $s^*$ only at a history where a subgame starts. Weak PBE tests $s^*$ at every $I$.
+Weak PBE tests $s^*$ at every $I$.
 
 \res{Signaling game} Nature draws the sender's type $\theta_1\sim p$. The sender learns $\theta_1$ and sends $m$. The receiver sees $m$ and chooses $a$.
 $\sigma_1(m\mid\theta_1)$: the probability that type $\theta_1$ sends $m$.
@@ -384,32 +385,37 @@ Receiver after $N$: $u_2(N,D\mid L)=-2<u_2(N,R\mid L)=0\Rightarrow s_2(N)=R$.
 Sender, type $H$: $u_1(C,D\mid H)=2\ge u_1(N,R\mid H)=0$. Sender, type $L$: $u_1(N,R\mid L)=0\ge u_1(C,D\mid L)=-1$.
 Weak PBE: $s_1^*(H)=C$, $s_1^*(L)=N$, $s_2^*(C)=D$, $s_2^*(N)=R$, $\mu_2^*(H\mid C)=1$, $\mu_2^*(H\mid N)=0$.
 
-
 %======================================================================
 \section{Information design: signaling with commitment}
 %======================================================================
-State $\omega\in\Omega$ with prior $\mu_0$. Signal rule $\pi(s\mid\omega)$.
-Sender publicly commits to $\pi$ before $\omega$ is drawn.
-Nature draws $\omega\sim\mu_0$ and $s\sim\pi(\cdot\mid\omega)$. Receiver sees $s$ and chooses $a\in A$.
+State $\omega\in\Omega$, realization $s\in S$, Receiver's action $a\in A$.
+Sender publicly commits to a signal before $\omega$ is drawn.
+Nature draws $\omega$, then $s$. Receiver sees $s$ and chooses $a$.
 Payoffs: $v(a,\omega)$ for Sender and $u(a,\omega)$ for Receiver.
 
-$P(s)=\sum_{\omega\in\Omega}\pi(s\mid\omega)\,\mu_0(\omega)$.
-$\mu_s(\omega)=\pi(s\mid\omega)\,\mu_0(\omega)/P(s)$.
-$\tau(\mu_s)=P(s)$: the distribution of posteriors that $\pi$ produces.
-$a^*(\mu)\in\arg\max_{a\in A}E_\mu[u(a,\omega)]$: Receiver's best action at belief $\mu$. 
+Prior $\mu_0(\omega)$. Signal $P(s\mid\omega)$. Posterior $P(\omega\mid s)$.
+Lecture: $\big(\mu_0(\omega),\ \pi(s\mid\omega),\ \mu_s(\omega)\big)$.
+$P(s)=\sum_{\omega\in\Omega}P(s\mid\omega)\,\mu_0(\omega)$.
+Bayes' rule: $P(\omega\mid s)\,P(s)=P(s\mid\omega)\,\mu_0(\omega)$.
+
+Belief $\mu$: a distribution over $\Omega$. After $s$, Receiver's belief is $\mu=P(\cdot\mid s)$.
+$a^*(\mu)\in\arg\max_{a\in A}E_\mu[u(a,\omega)]$: Receiver's best action at belief $\mu$.
 $v(\mu)=E_\mu\big[v(a^*(\mu),\omega)\big]$: Sender's expected payoff when Receiver holds belief $\mu$.
-$V(\mu)$: the concave closure of $v(\mu)$, the smallest concave function with $V(\mu)\ge v(\mu)$ at every $\mu$. Two states: $V(\mu_0)$ is the height at $\mu_0$ of the highest line between two points on graph of $v$.
-% The lecture writes $\hat a(\mu)$ and $\hat v(\mu)$ for $a^*(\mu)$ and $v(\mu)$.
+$V(\mu)$: the concave closure of $v(\mu)$.
+$|\Omega|=2$: a belief is one number, the probability of one state, and $V(\mu_0)$ is the height at $\mu_0$ of the highest line between two points on the graph of $v$.
 
-\res{Bayes plausibility} $E_\tau[\mu]=\sum_{s}P(s)\,\mu_s=\mu_0$. A signal splits the prior into posteriors that average to the prior.
-The signal that produces $\tau$ is $\pi(s\mid\omega)=\mu_s(\omega)\,P(s)/\mu_0(\omega)$.
+\res{Bayes plausibility} $\sum_{s\in S}P(s)\,P(\omega\mid s)=\mu_0(\omega)\;\;\forall\omega\in\Omega$. The posteriors average to the prior.
 
-\res{Sender's problem} $\max_\tau E_\tau[v(\mu)]$ s.t. $E_\tau[\mu]=\mu_0$, which is $\max\sum_{s}P(s)\,v(\mu_s)$ over $\mu_s$ and $P(s)$ s.t. $\sum_{s}P(s)\,\mu_s=\mu_0$.
-Its value is $V(\mu_0)$.
-With no information, Sender gets $v(\mu_0)$. Sender benefits from persuasion iff $V(\mu_0)>v(\mu_0)$. If $v$ is concave, Sender does not benefit. If $v$ is convex, full revelation is optimal.
+\res{Sender's problem} Sender chooses a posterior $P(\cdot\mid s)$ and a probability $P(s)$ for each $s\in S$.
+\begin{align*}
+    \max_{P(s),\,P(\cdot\mid s)}\ \sum_{s\in S}P(s)\,v\big(P(\cdot\mid s)\big)
+    \;\;\text{s.t.}\;\;
+    \sum_{s\in S}P(s)\,P(\omega\mid s)=\mu_0(\omega)\;\;\forall\omega\in\Omega.
+\end{align*}
+Optimal value $V(\mu_0)$. No information gives $v(\mu_0)$. $v$ concave: no information is optimal. $v$ convex: full revelation is optimal.
 Any signal weakly improves Receiver's expected payoff relative to no information.
 
-\res{LP for finite $A$} Each realization is a recommended action $a$. Choose $q(a,\omega)=\mu_0(\omega)\,\pi(a\mid\omega)$.
+\res{LP for finite $A$} The same problem in the variables $q(a,\omega)=P(a\mid\omega)\,\mu_0(\omega)$, where each realization is a recommended action $a$. Receiver's best response is the second constraint.
 \begin{align*}
     \max_{q\ge 0}\ \sum_{a\in A}\sum_{\omega\in\Omega}q(a,\omega)\,v(a,\omega)
     \;\;\text{s.t.}\;\;
@@ -419,22 +425,28 @@ Any signal weakly improves Receiver's expected payoff relative to no information
 \end{align*}
 
 \res{Problem format}
-School (Sender) and company (Receiver). $\Omega=\{G,M\}$, $\mu_0(G)=\tfrac12$, realizations $+$ and $-$, and $\mu=\mu(G)$.
-Hiring ($a=1$) gives the company $1$ if $G$ and $-2$ if $M$, and gives the school $1$. Rejecting ($a=0$) gives both $0$.
-\textbf{Receiver.} The company hires iff $\mu\cdot 1+(1-\mu)(-2)=3\mu-2\ge 0\iff\mu\ge\tfrac23$. So $v(\mu)=1$ if $\mu\ge\tfrac23$, and $0$ otherwise.
+School and company. $\Omega=\{G,M\}$, $\mu_0(G)=\tfrac12$, realizations $+$ and $-$.
+(H)ire gives the company $1$ if $G$ and $-2$ if $M$, and gives the school $1$. (R)eject gives both $0$.
+Belief $\mu=P(G\mid s)$ and prior $\mu_0=\mu_0(G)=\tfrac12$.
 
-\textbf{Without commitment.}
-Then the school sends $s$ in both states.
-Then $\mu_s=\mu_0(G)=\tfrac12<\tfrac23$, and the company rejects after $s$, and the school gets $v(\mu_0)=0$.
+\textbf{1. Receiver, $a^*(\mu)$.} $a^*(\mu)=H$ iff $E_\mu[u(H,\omega)]\ge E_\mu[u(R,\omega)]$: $\mu\cdot 1+(1-\mu)(-2)\ge 0\iff\mu\ge\tfrac23$.
 
-\textbf{With commitment.} The highest line over $\mu_0=\tfrac12$ joins $(0,v(0))=(0,0)$ and $(\tfrac23,v(\tfrac23))=(\tfrac23,1)$.
-So the posteriors are $\mu_-=0$ and $\mu_+=\tfrac23$, and $V(\mu)=\min\{\tfrac32\mu,1\}$.
-Bayes plausibility: $P(+)\cdot\tfrac23+P(-)\cdot 0=\tfrac12\Rightarrow P(+)=\tfrac34$, and $E_\tau[v(\mu)]=\tfrac34\cdot 1+\tfrac14\cdot 0=\tfrac34=V(\tfrac12)$.
-Signal from $\tau$: $\pi(+\mid G)=\frac{\mu_+(G)\,P(+)}{\mu_0(G)}=\frac{\frac23\cdot\frac34}{\frac12}=1$ and $\pi(+\mid M)=\frac{\mu_+(M)\,P(+)}{\mu_0(M)}=\frac{\frac13\cdot\frac34}{\frac12}=\tfrac12$.
+\textbf{2. Sender, $v(\mu)$.} $v(\mu)=E_\mu[v(a^*(\mu),\omega)]$: $v(\mu)=1$ if $\mu\ge\tfrac23$, and $0$ otherwise. Plot $v$ on $[0,1]$.
 
-\textbf{Sender condition.} Under the optimal signal, the school in state $M$ sends $-$ with probability $\tfrac12$ and gets $0$. Sending $+$ gives $1$. The optimal signal fails the sender condition, so the school needs commitment to get $\tfrac34$.
+\textbf{3. Posteriors $P(\cdot \mid s)$.} Bayes plausibility, $P(-)\,P(G\mid -)+P(+)\,P(G\mid +)=\mu_0$. 
+Rearrange to $P(+)=\frac{\mu_0-P(G\mid -)}{P(G\mid +)-P(G\mid -)}$.
+The school gets $1$ whenever it sends $+$ under $P(G\mid +)\ge\tfrac23$ (see 1).
+$P(+)$ is largest with $P(G\mid +)$ as close to $\mu_0$ as allowed, $\tfrac23$, and $P(G\mid -)$ as far from $\mu_0$ as possible, $0$.
+Picture: $(0,0)$ and $(\tfrac23,1)$ are the ends of the highest line over $\mu_0=\tfrac12$ on the graph of $v$, and its height there is $V(\tfrac12)=\tfrac34$.
+
+\textbf{4. Signal probability $P(s)$.} $P(+)\cdot\tfrac23+P(-)\cdot 0=\tfrac12\Rightarrow P(+)=\tfrac34$, $P(-)=\tfrac14$.
+
+\textbf{5. Signal rule.} $P(+\mid G)=\frac{P(G\mid +)\,P(+)}{\mu_0(G)}=\frac{\frac23\cdot\frac34}{\frac12}=1$ and $P(+\mid M)=\frac{P(M\mid +)\,P(+)}{\mu_0(M)}=\frac{\frac13\cdot\frac34}{\frac12}=\tfrac12$.
+
+\textbf{Without commitment.} The school in state $M$ told to send $-$ gets $0$, and sending $+$ gives $1$, so the school sends $+$ in both states.
+Then $P(G\mid +)=\tfrac12<\tfrac23$, the company rejects, and the school gets $v(\mu_0)=0$.
+
 School's payoff: $0$ without commitment, $\tfrac12$ with full revelation, $\tfrac34$ with the optimal signal. Company's payoff: $0$, $\tfrac12$, $0$.
-
 
 %======================================================================
 \section{Routing game}
