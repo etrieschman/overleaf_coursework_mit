@@ -349,40 +349,44 @@ Pooling: both types send the same $m$, so $\mu_2^*(\theta_1\mid m)=p(\theta_1)$.
 
 % Assessment $(s,\mu)$: a strategy profile $s$ and a belief $\mu_i(\cdot\mid I)$ at every information set.
 % The sender has one information set per type. The receiver has one per message, with belief $\mu_2(\theta_1\mid m)$.
-\res{Problem format}
-Sender type $H$ or $L$ with $p(H)=\tfrac13$. Rows are the message $m$, columns are the receiver's action $a$.
+
 \tableleft{0.18}{%
 {\footnotesize
 \begin{tabular}{c|cc}
-\multicolumn{3}{c}{Type $H$}\\
- & $D$ & $R$ \\
+($H$) & $D$ & $R$ \\
 \hline
 $C$ & $2,2$ & $-1,0$ \\
 $N$ & $3,2$ & $0,0$ \\
 \end{tabular}\\[4pt]
 \begin{tabular}{c|cc}
-\multicolumn{3}{c}{Type $L$}\\
- & $D$ & $R$ \\
+($L$) & $D$ & $R$ \\
 \hline
 $C$ & $-1,-2$ & $-4,0$ \\
 $N$ & $3,-2$ & $0,0$ \\
 \end{tabular}}}{%
+\res{Problem format}
+Sender type $H$ or $L$ with $p(H)=\tfrac13$. Rows are the message $m$, columns are the receiver's action $a$.
 \textbf{Pooling on $N$}, $s_1(H)=s_1(L)=N$.
-Belief after $N$: $\mu_2(H\mid N)=p(H)=\tfrac13$.
-Receiver after $N$: $D$ gives $\tfrac13(2)+\tfrac23(-2)=-\tfrac23<0$, which $R$ gives, so $s_2(N)=R$.
-Message $C$ is off-path.
-Choose $s_2(C)$ and $\mu_2(H\mid C)$ such that both types prefer $N$ to $C$, and $s_2(C)$ is a best response under $\mu_2(H\mid C)$.
-With $s_2(C)=D$: $u_1(C,D\mid H)=2>u_1(N,R\mid H)=0$, so type $H$ deviates to $C$ and $D$ fails.
-With $s_2(C)=R$: $u_1(N,R\mid H)=0\ge u_1(C,R\mid H)=-1$ and $u_1(N,R\mid L)=0\ge u_1(C,R\mid L)=-4$.
-$R$ is a best response after $C$ iff $2\mu_2(H\mid C)-2\big(1-\mu_2(H\mid C)\big)\le 0\iff\mu_2(H\mid C)\le\tfrac12$.
+
+\textbf{1. Belief after sent $m$.} $\mu_2(H\mid N)=p(H)=\tfrac13$.
+
+\textbf{2. Receiver after sent $m$.} After $N$: $D$ gives $\tfrac13(2)+\tfrac23(-2)=-\tfrac23$ and $R$ gives $0$, so $s_2(N)=R$.
+
+\textbf{3. Equilibrium payoff of each type.} $u_1(N,R\mid H)=0$ and $u_1(N,R\mid L)=0$.
 }
+\textbf{4. Receiver after off-path $C$.} Keep the $s_2(C)$ under which each type gets at most its payoff in 3.
+$s_2(C)=D$: $u_1(C,D\mid H)=2>0$, so type $H$ deviates and $D$ fails.
+$s_2(C)=R$: $u_1(C,R\mid H)=-1\le 0$ and $u_1(C,R\mid L)=-4\le 0$.
+\textbf{5. Belief $\mu=\mu_2(H\mid C)$ after off-path $C$.} $s_2(C)=R$ iff $E_\mu[u_2(C,R\mid\theta_1)]\ge E_\mu[u_2(C,D\mid\theta_1)]$ iff $0\ge 2\mu-2(1-\mu)$.
+
 Weak PBE: $s_1^*(H)=s_1^*(L)=N$, $s_2^*(C)=s_2^*(N)=R$, $\mu_2^*(H\mid N)=\tfrac13$, $\mu_2^*(H\mid C)\le\tfrac12$.
 
 \textbf{Separating}, $s_1(H)=C$, $s_1(L)=N$.
-Beliefs: $\mu_2(H\mid C)=1$ and $\mu_2(H\mid N)=0$.
-Receiver after $C$: $u_2(C,D\mid H)=2>u_2(C,R\mid H)=0\Rightarrow s_2(C)=D$.
-Receiver after $N$: $u_2(N,D\mid L)=-2<u_2(N,R\mid L)=0\Rightarrow s_2(N)=R$.
-Sender, type $H$: $u_1(C,D\mid H)=2\ge u_1(N,R\mid H)=0$. Sender, type $L$: $u_1(N,R\mid L)=0\ge u_1(C,D\mid L)=-1$.
+\textbf{1.} $\mu_2(H\mid C)=1$ and $\mu_2(H\mid N)=0$.
+\textbf{2.} After $C$: $u_2(C,D\mid H)=2>u_2(C,R\mid H)=0\Rightarrow s_2(C)=D$.
+After $N$: $u_2(N,D\mid L)=-2<u_2(N,R\mid L)=0\Rightarrow s_2(N)=R$.
+\textbf{3.} $u_1(C,D\mid H)=2$ and $u_1(N,R\mid L)=0$.
+\textbf{4. Each type against the other sent $m$.} Type $H$: $2\ge u_1(N,R\mid H)=0$. Type $L$: $0\ge u_1(C,D\mid L)=-1$.
 Weak PBE: $s_1^*(H)=C$, $s_1^*(L)=N$, $s_2^*(C)=D$, $s_2^*(N)=R$, $\mu_2^*(H\mid C)=1$, $\mu_2^*(H\mid N)=0$.
 
 %======================================================================
