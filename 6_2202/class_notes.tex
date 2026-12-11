@@ -152,10 +152,11 @@ As a current: $I = (S/V)^*$, so $\tilde I = \abs S/\tilde V$ and $\phi_I = \phi_
 As an impedance: $Z = \tilde V^2/S^*$.
 
 \textbf{Conservation.}
-$\sum S = 0$ at a node and $P$ and $Q$ balance separately.
-Power-factor correction: given $P$, pf $\theta_1$, bus $V = \tilde V\angle0$, target $\theta_2$; find $C$ in parallel with the load.
-$S_L = P + jP\tan\theta_1$; $S_C = \abs V^2 Y^* = -j\omega C\tilde V^2$; $S_{src} = S_L + S_C = P + j(P\tan\theta_1 - \omega C\tilde V^2)$.
-Target: $Q_{src} = P\tan\theta_2$, since $Q = P\tan\theta$ and $P$ is unchanged.
+$\sum S = 0$ at a node (source absorbs $-S_{src}$) and $P$ and $Q$ balance separately.
+Power-factor correction: load $S_L$ at bus $V = \tilde V\angle0$ has real power $P$ and angle $\theta_1$; find $C$ in parallel with the load so that $S_{src}$ has angle $\theta_2$.
+From conservation: $S_L = P + jP\tan\theta_1$; $S_C = \tilde V^2(j\omega C)^* = -j\omega C\tilde V^2$; $S_{src} = S_L + S_C = P + j(P\tan\theta_1 - \omega C\tilde V^2)$.
+From the target: $S_{src} = P + jP\tan\theta_2$.
+Match $Q_{src}$: $P\tan\theta_1 - \omega C\tilde V^2 = P\tan\theta_2$, so $C = P(\tan\theta_1 - \tan\theta_2)/(\omega\tilde V^2)$.
 
 
 
@@ -199,7 +200,7 @@ Across a transformer, set the other side's $V_b$ by its line-to-line ratio; then
 
 \section{Power flow and admittance matrices}
 \textbf{Admittance matrix.}
-Recipe: number the nodes, ground as reference; generators as Norton current injections $I_k$; impedance loads and line charging as shunt admittances to ground; series impedances as $y_{km} = 1/Z{km}$; KCL at each node in node voltages, $I_k = \sum_m Y_{km}V_m$; so $I = YV$ and solve for $V$ in complex arithmetic; branch current $y_{km}(V_k - V_m)$.
+Recipe: number the nodes, ground as reference; generators as Norton current injections $I_k$; impedance loads and line charging as shunt admittances to ground; series admittance as $y_{km} = 1/Z_{km}$; branch current $y_{km}(V_k - V_m)$; KCL at each node in node voltages, $I_k = \sum_m Y_{km}V_m$; so $I = YV$ and solve for $V$ in complex arithmetic. 
 $Y_{kk}$: sum of all admittances touching node $k$, series and shunt.
 $Y_{km}$: minus the series admittance between $k$ and $m$; zero if none.
 $Y$ is symmetric and is singular without a shunt.
@@ -208,12 +209,13 @@ $Y = A^\top\operatorname{diag}(y_{\rm series})A + \operatorname{diag}(y_{\rm shu
 \textbf{Power flow.}
 $S_k = V_k I_k^* = V_k\sum_m Y_{km}^* V_m^*$, generation minus load.
 With $V_k = \tilde V_k\angle\phi_k$, $Y_{km} = \abs{Y_{km}}\angle\delta_{km}$:
-$P_k = \sum_m \tilde V_k\tilde V_m\abs{Y_{km}}\cos(\phi_k - \phi_m - \delta_{km})$.
-Each bus: $P$, $Q$, $\tilde V$, $\phi$; $2N$ equations, $4N$ unknowns.
+$P_k = \sum_m \tilde V_k\tilde V_m\abs{Y_{km}}\cos(\phi_k - \phi_m - \delta_{km})$; $Q_k$ is the same sum with $\sin$.
+Each bus: $P$, $Q$, $\tilde V$, $\phi$; $4N$ variables, $2N$ equations.
 PQ (load): $P$, $Q$ given. PV (generator): $P$, $\tilde V$ given. Slack (one): $\tilde V$, $\phi = 0$ given; supplies remaining $P$ including $P_{loss}$.
-Solve: Newton on $x = [\phi\ \text{(PQ, PV)};\ \tilde V\ \text{(PQ)}]$ with mismatch $f(x) = [P_k(x) - P_k^{given};\ Q_k(x) - Q_k^{given}]$ at those buses: $x \leftarrow x - J^{-1}f(x)$ from $\tilde V = 1$, $\phi = 0$.
+Implicit (left side given, unknown $\phi$, $\tilde V$ inside the sum): $P_k$ at PQ and PV buses, $Q_k$ at PQ buses.
+Solve by Newton on $x = [\phi\ \text{(PQ, PV)};\ \tilde V\ \text{(PQ)}]$ with mismatch $f(x) = [P_k(x) - P_k^{given};\ Q_k(x) - Q_k^{given}]$: $x \leftarrow x - J^{-1}f(x)$ from $\tilde V = 1$, $\phi = 0$.
 $J = [\partial P/\partial\phi,\; \partial P/\partial\tilde V\; ;\; \partial Q/\partial\phi,\; \partial Q/\partial\tilde V]$, by differentiating the $P_k$, $Q_k$ sums.
-Then slack $P$, $Q$ and PV-bus $Q$ from their equations.
+Explicit (left side unknown): $P_k$, $Q_k$ at the slack bus, $Q_k$ at PV buses.
 $P_{loss} = \sum_k P_k = \sum_{(k,m)\in\text{lines}}\abs{I_{km}}^2 R_{km}$, with $I_{km} = y_{km}(V_k - V_m)$.
 
 
@@ -246,7 +248,7 @@ $VR = (\abs{V_{R,NL}} - \abs{V_{R,FL}})/\abs{V_{R,FL}}$ at fixed $V_S$; short li
 Magnetic field intensity $H$ [A/m].
 Permeability $\mu = \mu_r\mu_0$ [H/m]; $\mu_0 = 4\pi\times10^{-7}$ H/m (air).
 Magnetic flux density $B = \mu H$ [T $=$ Wb/m$^2$].
-Magnetic flux $\Phi = BA$ [Wb] through a cross-section of area $A$ [m$^2$].
+Magnetic flux $\Phi = BA_c$ [Wb] through a cross-section of area $A_c$ [m$^2$].
 Flux linkage $\lambda = N\Phi$ [Wb$\cdot$turn] for a coil of $N$ turns.
 Faraday: $v = d\lambda/dt = N\,d\Phi/dt$ [V].
 Ampère: $\oint H\,dl = I_{enc}$, the current passing through the loop formed by the path.
@@ -257,18 +259,18 @@ $Ni$ is the magnetomotive force (MMF) $F$ [A$\cdot$turn].
 Electric $\iff$ Magnetic:
 EMF $V$ [V] $\iff$ MMF $F = Ni$ [A$\cdot$turn];
 current $I$ [A] $\iff$ flux $\Phi$ [Wb];
-resistance $R$ [$\Omega$] $\iff$ reluctance $\mathcal R = l/(\mu A)$ [A/Wb], for a segment of length $l$, area $A$, permeability $\mu$;
+resistance $R$ [$\Omega$] $\iff$ reluctance $\mathcal R = l/(\mu A_c)$ [A/Wb], for a segment of length $l$, area $A_c$, permeability $\mu$;
 KVL $\iff \sum F - \sum\mathcal R\Phi = 0$ around a loop (Ampère);
 KCL $\iff \sum\Phi = 0$ at a junction (flux continuity);
 Ohm's law $V = IR \iff F = \Phi\mathcal R$; series and parallel combine like resistance.
 Coil $=$ MMF source of value $Ni$, direction by the right-hand rule.
-One $\mathcal R$ per segment of distinct $l$, $\mu$, or $A$.
-Air gap: $\mathcal R_{gap} = l_{gap}/(\mu_0 A)$ dominates, since $\mu_0 \ll \mu_{core}$.
+One $\mathcal R$ per segment of distinct $l$, $\mu$, or $A_c$.
+Air gap: $\mathcal R_{gap} = l_{gap}/(\mu_0 A_c)$ dominates, since $\mu_0 \ll \mu_{core}$.
 
 \paragraph{Inductance.}
-Coil of $N$ turns on a single core of length $l$, area $A$:
-$L = \lambda / i = (N\Phi) / i = (N(BA))/i = (N((\mu H)A))/i = (N((\mu (Ni/l))A))/i = N^2/\mathcal R$ [H].
-Several segments: $L = N^2/\mathcal R_{total}$, with $\mathcal R_{total}$ seen by the coil.
+Coil of $N$ turns on a single core of length $l$, area $A_c$:
+$L = \lambda / i = (N\Phi) / i = (N(BA_c))/i = (N((\mu H)A_c))/i = (N((\mu (Ni/l))A_c))/i = N^2/\mathcal R$ [H].
+Several segments: $L = N^2/\mathcal R_{total}$, with $\mathcal R_{total}$ the series--parallel combination of every $\mathcal R$ across the MMF source $Ni$, so $\Phi_{coil} = Ni/\mathcal R_{total}$.
 
 \paragraph{Saturation.}
 $B$ cannot exceed $B_{sat}$ anywhere in the core.
@@ -311,7 +313,7 @@ $S_{sc} = \tilde I_{sc}^2 Z_{eq1}$ gives $R_{eq1} = P_{sc}/\tilde I_{sc}^2$, $|Z
 Efficiency $\eta = P_{\rm out}/(P_{\rm out} + P_{\rm core} + P_{\rm copper})$.
 $P_{\rm core} = P_{oc}$, constant at rated voltage.
 $P_{\rm copper} = \tilde I_1^2 R_1 + \tilde I_2^2 R_2 = \tilde I_2^2 R_{eq2}$.
-Voltage regulation $VR$: $V_{2,NL} = V_1/a$ and $V_{2,FL} = V_1/a - I_2 Z_{eq2}$ at the given load; $VR = 0$ for an ideal source.
+Voltage regulation, $V_1$ fixed at the primary terminals: $VR = (\abs{V_{2,NL}} - \abs{V_{2,FL}})/\abs{V_{2,FL}}$, with $V_{2,NL} = V_1/a$ and $V_{2,FL} = V_1/a - I_2 Z_{eq2}$.
 Leading pf: the component of $I_2 Z_{eq2}$ along $V_{2,FL}$ can be negative, so $VR$ can be negative.
 
 \paragraph{Three-phase.}
@@ -326,21 +328,24 @@ Procedure: convert line to winding quantities and $S_\phi = S_{3\phi}/3$; solve 
 
 \section{Machines}
 Rotor: rotating part. Stator: fixed part.
-Field winding: makes the main flux from DC current $i_f$ or a permanent magnet.
-Armature winding: has the EMF induced in it; its current $i_a$ carries the converted power, from the supply in a motor and to the load in a generator.
-DC: field on the stator, armature on the rotor. Synchronous: field on the rotor, armature on the stator.
+Field winding: makes the flux, from DC current $i_f$ or a permanent magnet.
+Armature winding: has the EMF induced in it; its current $i_a$ carries the converted power.
 Motor: electrical in, mechanical out. Generator: the reverse.
 $E_{\rm electric} = E_{\rm mech} + E_{\rm field} + E_{\rm loss}$.
-Four facts: current in a wire makes a field (transformer primary); a wire carrying $i$ in field $B$ feels $\vec F = i\,\vec l\times\vec B$ (motor); a changing field makes a voltage in a coil (transformer secondary); a wire moving at $\vec v$ in field $B$ has EMF $e = (\vec v\times\vec B)\cdot\vec l$ (generator).
+Four facts:
+(1) current in a coil makes a field, MMF $Ni$ (transformer primary; field winding of a machine);
+(2) a wire carrying $i$ in field $B$ is pushed sideways, $\vec F = i\,\vec l\times\vec B$ (torque in every motor);
+(3) a field changing inside a coil induces a voltage in the coil, and a current if the coil is closed (transformer secondary);
+(4) a wire moving at $\vec v$ relative to field $B$ has a voltage induced along it, $e = (\vec v\times\vec B)\cdot\vec l$, and a current if the wire is in a closed loop (generator; back EMF of a motor; rotor of an induction machine).
+Every machine: (1) makes the field, (4) gives the EMF, (2) gives the torque.
 Left-hand rule, motor: pointer $B$, middle $i$, thumb $F$.
 
 \paragraph{DC machines.}
-Stator: field, fixed flux from a permanent magnet or DC field winding. Rotor: armature, fed DC through brushes; the commutator reverses each coil's current every half turn so torque keeps one direction.
+Stator: field, steady flux from a permanent magnet or DC field winding.
+Rotor: armature, fed DC through brushes; the commutator reverses each coil's current every half turn so torque keeps one direction.
 (+) cheap drive, stable. ($-$) commutator wear.
-
-Circuit: terminals $\to R_a \to L_a \to$ back EMF $E = k_e\omega$, so $V = R_a i_a + L_a\,di_a/dt + k_e\omega$.
-Steady state ($i_a$ constant) drops the $L_a$ term; everything below assumes it.
-Motor ($i_a$ flows terminal $\to R_a\to E$): $V = R_a i_a + k_e\omega$. 
+Circuit: terminals $\to R_a \to L_a \to$ back EMF $E = k_e\omega$, so $V = R_a i_a + L_a\,di_a/dt + k_e\omega$; steady state ($i_a$ constant) drops the $L_a$ term, and everything below assumes it.
+Motor ($i_a$ flows terminal $\to R_a\to E$): $V = R_a i_a + k_e\omega$.
 Generator ($i_a$ flows $E\to R_a\to$ terminal): $V = k_e\omega - R_a i_a$.
 Back EMF constant $k_e = (V - i_a R_a)/\omega$ [V$\cdot$s/rad], from a no-load test. Torque constant $k_t$ [N$\cdot$m/A] in $T = k_t i_a$.
 Power balance $P_{\rm mech} = E i_a = T\omega \implies k_e = k_t$, so one test gives both.
@@ -348,29 +353,62 @@ $P_{\rm in} = Vi_a = Ei_a + i_a^2 R_a$, $\eta = P_{\rm out}/P_{\rm in}$.
 Torque--speed: $\omega = V/k_e - TR_a/(k_e k_t)$, a line from no-load speed $\omega_0 = V/k_e$ ($T = 0$) to stall torque $T_0 = k_t V/R_a$ ($\omega = 0$).
 Procedure: given $V$, $R_a$, $k_e = k_t$ and either $T$ or $\omega$, the line gives the other; $i_a = T/k_t$; then powers.
 
-
 \paragraph{Synchronous machines.}
 Stator: armature, three-phase winding; its currents make a field rotating at $\omega_s$ and carry the AC power.
-Rotor: field winding with DC $i_f$ through slip rings (or a permanent magnet); its flux locks to the rotating field, so the shaft turns at $\omega_s$.
+Rotor: field, DC $i_f$ through slip rings or a permanent magnet; its poles lock to the rotating field, so the shaft turns at $\omega_s$.
 $p$ pole pairs: $\omega_s = \omega_e/p = 2\pi f_e/p$ [rad/s], $n_s = 60 f_e/p$ [rpm], since the stator field advances one pole pair, $1/p$ of a turn, per electrical cycle.
-Starting: at standstill the torque alternates at $f_e$ and averages zero. A squirrel cage on the rotor gives induction torque to start and carries no current once synchronized (no slip); or a VFD ramps $f_e$ from zero.
+Torque is steady only at $\omega_s$: at any other speed, standstill included, the stator poles pass the rotor poles and the torque averages zero.
+Starting: a squirrel cage on the rotor gives induction torque (zero cage current once synchronized), or a VFD ramps $f_e$ from zero.
 (+) pf set by $i_f$; speed fixed by $f_e$. ($-$) not self-starting; needs a DC field supply.
 Magnetic circuit: $(N_f i_f \to \mathcal R_{\rm gap} \to \mathcal R_{\rm rotor} \to \mathcal R_{\rm gap} \to N_f i_f) \parallel (\mathcal R_{\rm stator} \parallel \mathcal R_{\rm stator})$.
-Per-phase circuit, generator ($I_a$ out of the stator terminals): EMF $E_a \to R_s \to jX_s \to$ terminal $V_a$, so $V_a = E_a - (R_s + jX_s)I_a$.
-Problems set $R_s = 0$; everything below assumes it.
+Per-phase circuit, generator ($I_a$ out of the stator terminals): EMF $E_a \to R_s \to jX_s \to$ terminal $V_a$; problems set $R_s = 0$, so $V_a = E_a - jX_s I_a$.
 Motor ($I_a$ into the stator terminals): $V_a = E_a + jX_s I_a$.
 $E_a = k_f i_f\omega_e\angle\delta = (L_f/\sqrt2)\, i_f\omega_e\angle\delta$: magnitude set by $i_f$; power angle $\delta = \phi_{E_a} - \phi_{V_a}$ for a generator, $\phi_{V_a} - \phi_{E_a}$ for a motor, so $\delta > 0$ in both.
-$P_{3\phi} = 3\tilde V_a\tilde E_a\sin\delta/X_s$, $Q_{3\phi} = 3\tilde V_a(\tilde E_a\cos\delta - \tilde V_a)/X_s$; delivered by a generator, absorbed by a motor.
+$P_{3\phi} = 3\tilde V_a\tilde E_a\sin\delta/X_s$: delivered by a generator, absorbed by a motor.
+$Q_{3\phi} = 3\tilde V_a(\tilde E_a\cos\delta - \tilde V_a)/X_s$: delivered by both; $i_f$ sets its sign.
 Procedure, given $|S_{3\phi}|$, pf, $\tilde V_{ll}$, $X_s$: $I_a = (|S_{3\phi}|/(3\tilde V_a))\angle(-\theta)$ with $\theta$ from pf; then $E_a = V_a + jX_s I_a$ (generator) gives $\tilde E_a$, so $i_f$, and $\delta$.
-Procedure: given $\tilde E_a$, $P_{3\phi}$, $\tilde V_{ll}$, $X_s$, get $\delta$ from the $P$ equation; then $I_a = (E_a - V_a)/(jX_s)$ and $Q_{3\phi}$.
-Torque--speed: vertical line at $\omega_s$.
-Torque--$\delta$: $T = P_{3\phi}/\omega_s = 3\tilde V_a\tilde E_a\sin\delta/(X_s\omega_s)$, a sine, max at $\delta = 90^\circ$, unstable past it.
+Procedure, given $\tilde E_a$, $P_{3\phi}$, $\tilde V_{ll}$, $X_s$: $\delta$ from the $P_{3\phi}$ equation; then $I_a = (E_a - V_a)/(jX_s)$ and $Q_{3\phi}$.
+Torque--speed: vertical line at $\omega_s$. Torque--$\delta$: $T = P_{3\phi}/\omega_s$, a sine in $\delta$, max at $\delta = 90^\circ$, unstable past it.
 $T = (\pi/2)\,p\,\Phi_r F_f\sin\delta$ with air-gap flux per pole $\Phi_r$ and field MMF $F_f = N_f i_f$; raise $T$ by $\Phi_r$ (limited by $B_{\rm sat}$) or $F_f$ (limited by field heating).
 
+\paragraph{Induction machines.}
+Stator: three-phase winding as in the synchronous machine; its currents make a field rotating at $\omega_s = \omega_e/p$.
+Rotor: shorted conductors (squirrel cage), not connected to any supply; the stator field moving past them induces rotor current (4), and that current in the field makes torque (2).
+Slip $s = (n_s - n_r)/n_s$ with rotor speed $n_r$, so $\omega_m = (1-s)\omega_s$; $s = 1$ standstill; $s = 0$ synchronized, where rotor current and torque are zero; a motor runs at small $s > 0$.
+(+) self-starting; low maintenance. ($-$) lagging pf. Speed control by VFD. Industrial motors.
+Per-phase circuit, line-to-neutral, a transformer with the rotor referred to the stator by turns ratio $a$: $V_1 \to R_s \to jX_s \to (R_c \parallel jX_m) \to jX_2' \to R_2'/s$.
+$R_s$, $X_s$: stator resistance and leakage reactance; $X_2' = a^2X_2$, $R_2' = a^2R_2$, $I_2' = I_2/a$; $E_1 = aE_2$ is the voltage after node $jX_s$; $R_c$ is in the circuit only when the problem gives it.
+$R_2'/s = R_2' + R_2'(1-s)/s$: rotor copper loss in the first resistor, mechanical output in the second.
+Power, from $\tilde I_2'$: air-gap power $P_{gap} = 3\tilde I_2'^2 R_2'/s$; rotor copper loss $P_{rotor} = 3\tilde I_2'^2 R_2'$; $P_{mech} = P_{gap} - P_{rotor} = 3\tilde I_2'^2 R_2'(1-s)/s$; $T = P_{mech}/\omega_m$.
+Procedure, given $\tilde V_{ll}$, $s$, and circuit values: $V_1 = \tilde V_{ll}/\sqrt3\,\angle0$; $Z_{sh} = R_c \parallel jX_m$; $Z_r = R_2'/s + jX_2'$; $Z_{in} = R_s + jX_s + (Z_{sh} \parallel Z_r)$; $I_1 = V_1/Z_{in}$; $I_2' = I_1 Z_{sh}/(Z_{sh} + Z_r)$; then $P_{gap}$, $P_{mech}$, $T$.
+Torque--speed: starting (stall) torque at $s = 1$, rises to breakover torque, falls to zero at $\omega_s$; normal operation between breakover torque and $\omega_s$.
+
 \section{Todo}
+\paragraph{Generation and wind}
+Carnot limit: $\eta_C = 1 - T_{cold}/T_{hot}$, temperatures in kelvin; $T[\mathrm K] = (T[^\circ\mathrm F] - 32)\cdot 5/9 + 273.15$.
+Efficiency $\eta = P_{\rm elec,out}/P_{\rm in}$.
+Capacity factor $CF = E_{\rm produced}/(P_{\rm rated}\cdot\text{hours in the period})$.
+Wind power through the rotor: $P_{wind} = \tfrac12\rho A v^3$ [W], swept area $A = \pi D^2/4$, rotor diameter $D$ [m], air density $\rho$ [kg/m$^3$] (given; 1.225 standard), wind speed $v$ [m/s].
+Wind speed at height $h$: $v_w(h) = v_{10}\,(h/h_{10})^a$, with $v_{10}$ the speed at $h_{10} = 10$ m and $a$ the Hellmann exponent (given).
+Betz limit: $P_{max} = 0.593\,P_{wind}$.
+Turbine efficiency (blades, gearbox, generator): $\eta = P_{\rm elec}/P_{wind}$.
+Tip-speed ratio: $TSR = v_{tip}/v = \mathrm{rpm}\cdot\pi D/(60v)$, so $v_{tip} = TSR\cdot v$ and $\mathrm{rpm} = 60\,TSR\cdot v/(\pi D)$.
+Gear ratio $= \mathrm{rpm}_{\rm generator}/\mathrm{rpm}_{\rm rotor}$.
+
+
+\paragraph{Solar}
+Irradiance [W/m$^2$]: power per area at one instant; 1 sun $= 1$ kW/m$^2$. Insolation [Wh/m$^2$]: energy per area over a period.
+Cell circuit: current source $I_{SC}$ (light-generated current $I_L$) in parallel with a diode; terminal voltage $V$, terminal current $I$ out of the cell.
+I--V curve: $I = I_{SC}$ at $V = 0$; $I = 0$ at $V = V_{OC}$; the load sets the point on the curve, $R_{load} = V/I$.
+Maximum power point: $P = VI$ peaks at $(V_{MP}, I_{MP})$, $P_{MP} = V_{MP}I_{MP}$.
+$V_{OC} = 0.026\ln(I_L/I_0 + 1)$ [V] at $25^\circ$C, with dark current $I_0$.
+Fill factor $FF = V_{MP}I_{MP}/(V_{OC}I_{SC})$; efficiency $\eta = V_{OC}I_{SC}FF/P_{in}$, with $P_{in} =$ irradiance $\times$ cell area.
+Sunlight: $I_{SC}$ is proportional to irradiance; $V_{OC}$ falls slightly with less sun (the $\ln$).
+Temperature up: $V_{OC}$ down, $I_{SC}$ up slightly, $P_{MP}$ down.
+Series resistance $R_S$ and shunt resistance $R_{SH}$ both lower $FF$.
+$n$ cells in series: voltages add, $V_{OC,module} = nV_{OC}$, and the string carries the current of the lowest cell. $m$ in parallel: currents add at the same voltage.
+Bypass diode: takes a shaded group of cells out of the string. Blocking diode: stops reverse current into a string. MPPT: a converter varies $V$ and $I$ to stay at the maximum power point.
 \begin{itemize}
-  \item Induction machines
-  \item Wind
   \item Solar
   \item Converters: Rectifiers, Inverters, three-phase
   \item Economic dispatch, unit commitment, planning. 
