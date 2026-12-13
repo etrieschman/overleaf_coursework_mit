@@ -383,37 +383,144 @@ Power, from $\tilde I_2'$: air-gap power $P_{gap} = 3\tilde I_2'^2 R_2'/s$; roto
 Procedure, given $\tilde V_{ll}$, $s$, and circuit values: $V_1 = \tilde V_{ll}/\sqrt3\,\angle0$; $Z_{sh} = R_c \parallel jX_m$; $Z_r = R_2'/s + jX_2'$; $Z_{in} = R_s + jX_s + (Z_{sh} \parallel Z_r)$; $I_1 = V_1/Z_{in}$; $I_2' = I_1 Z_{sh}/(Z_{sh} + Z_r)$; then $P_{gap}$, $P_{mech}$, $T$.
 Torque--speed: starting (stall) torque at $s = 1$, rises to breakover torque, falls to zero at $\omega_s$; normal operation between breakover torque and $\omega_s$.
 
-\section{Todo}
+
 \paragraph{Generation and wind}
-Carnot limit: $\eta_C = 1 - T_{cold}/T_{hot}$, temperatures in kelvin; $T[\mathrm K] = (T[^\circ\mathrm F] - 32)\cdot 5/9 + 273.15$.
-Efficiency $\eta = P_{\rm elec,out}/P_{\rm in}$.
-Capacity factor $CF = E_{\rm produced}/(P_{\rm rated}\cdot\text{hours in the period})$.
-Wind power through the rotor: $P_{wind} = \tfrac12\rho A v^3$ [W], swept area $A = \pi D^2/4$, rotor diameter $D$ [m], air density $\rho$ [kg/m$^3$] (given; 1.225 standard), wind speed $v$ [m/s].
-Wind speed at height $h$: $v_w(h) = v_{10}\,(h/h_{10})^a$, with $v_{10}$ the speed at $h_{10} = 10$ m and $a$ the Hellmann exponent (given).
+Carnot limit: $\eta_C = 1 - T_{cold}/T_{hot}$, temperatures in kelvin.
+Wind power through the rotor: $P_{wind} = \tfrac12\rho A v^3$, swept area $A = \pi D^2/4$, air density $\rho$ (given; 1.225 kg/m$^3$ standard), wind speed $v$ [m/s] upwind of the rotor.
+Wind speed at height $h$: $v_w(h) = v_{10}\,(h/h_{10})^a$, with $h_{10} = 10$ m and Hellmann exponent $a$ (given).
 Betz limit: $P_{max} = 0.593\,P_{wind}$.
-Turbine efficiency (blades, gearbox, generator): $\eta = P_{\rm elec}/P_{wind}$.
-Tip-speed ratio: $TSR = v_{tip}/v = \mathrm{rpm}\cdot\pi D/(60v)$, so $v_{tip} = TSR\cdot v$ and $\mathrm{rpm} = 60\,TSR\cdot v/(\pi D)$.
-Gear ratio $= \mathrm{rpm}_{\rm generator}/\mathrm{rpm}_{\rm rotor}$.
+Tip-speed ratio: $TSR = v_{tip}/v = \mathrm{rpm}\cdot\pi D/(60v)$, same $v$ as in $P_{wind}$.
 
 
 \paragraph{Solar}
-Irradiance [W/m$^2$]: power per area at one instant; 1 sun $= 1$ kW/m$^2$. Insolation [Wh/m$^2$]: energy per area over a period.
-Cell circuit: current source $I_{SC}$ (light-generated current $I_L$) in parallel with a diode; terminal voltage $V$, terminal current $I$ out of the cell.
-I--V curve: $I = I_{SC}$ at $V = 0$; $I = 0$ at $V = V_{OC}$; the load sets the point on the curve, $R_{load} = V/I$.
-Maximum power point: $P = VI$ peaks at $(V_{MP}, I_{MP})$, $P_{MP} = V_{MP}I_{MP}$.
-$V_{OC} = 0.026\ln(I_L/I_0 + 1)$ [V] at $25^\circ$C, with dark current $I_0$.
-Fill factor $FF = V_{MP}I_{MP}/(V_{OC}I_{SC})$; efficiency $\eta = V_{OC}I_{SC}FF/P_{in}$, with $P_{in} =$ irradiance $\times$ cell area.
-Sunlight: $I_{SC}$ is proportional to irradiance; $V_{OC}$ falls slightly with less sun (the $\ln$).
-Temperature up: $V_{OC}$ down, $I_{SC}$ up slightly, $P_{MP}$ down.
-Series resistance $R_S$ and shunt resistance $R_{SH}$ both lower $FF$.
-$n$ cells in series: voltages add, $V_{OC,module} = nV_{OC}$, and the string carries the current of the lowest cell. $m$ in parallel: currents add at the same voltage.
-Bypass diode: takes a shaded group of cells out of the string. Blocking diode: stops reverse current into a string. MPPT: a converter varies $V$ and $I$ to stay at the maximum power point.
-\begin{itemize}
-  \item Solar
-  \item Converters: Rectifiers, Inverters, three-phase
-  \item Economic dispatch, unit commitment, planning. 
-  \item Primary, secondary, and tertiary control
-  \item Stability
-\end{itemize}
+Irradiance [W/m$^2$]; 1 sun $= 1$ kW/m$^2$; insolation [Wh/m$^2$].
+Cell model: current source $I_{SC}$ in parallel with a diode; source arrow points to the $+$ terminal, diode points away from it.
+The light makes a fixed current $I_{SC}$. While $V < V_{OC}$ all of it goes to the load. At $V_{OC}$ the diode opens and takes the rest, so $V$ never passes $V_{OC}$.
+I--V curve: $I = I_{SC}$ from $V = 0$ to the knee, then falls to $I = 0$ at $V = V_{OC}$.
+Label $(0, I_{SC})$, $(V_{OC}, 0)$, and the knee $(V_{MP}, I_{MP})$, where $P_{MP} = V_{MP}I_{MP} = FF\cdot V_{OC}I_{SC}$.
+A load $R$ operates where the curve meets the line $I = V/R$. Efficiency $\eta = P_{MP}/P_{in}$.
+Half sun: $I_{SC}$ halves and $V_{OC}$ drops $0.018$ V. Hotter: $V_{OC}$ drops.
+$R_S$ tilts the falling part. $R_{SH}$ tilts the flat part.
+Series, $n$ cells: voltages $\times n$, current of the weakest cell; bypass diodes route current around a shaded cell.
+Parallel, $m$ strings: currents $\times m$, same voltage; blocking diodes stop current flowing backward into a shaded string.
+
+
+
+\section{Converters}
+Switch: a transistor with gate signal $q$; $q = 1$ ON, a short; $q = 0$ OFF, an open; period $T = 1/f_{sw}$; duty cycle $D$ is the fraction of $T$ it is ON.
+Switching loss: energy dissipated in the transistor at each ON/OFF transition; it grows with $f_{sw}$.
+$\langle x\rangle = \tfrac1T\int_0^T x\,dt$; $X_{rms} = \sqrt{\langle x^2\rangle}$; a pulse of height $X$ lasting fraction $D$ of the period has $\langle x\rangle = DX$, $X_{rms} = \sqrt D\,X$.
+Periodic steady state: $i_L$ and $v_C$ end each period where they started, so $\langle v_L\rangle = 0$ and $\langle i_C\rangle = 0$.
+
+\paragraph{Buck (DC/DC).}
+Circuit: source $V_{HI} \to$ switch $q \to$ node $sw \to L \to$ output $V_{LO}$ across $C \parallel R$; switch $q'$ from node $sw$ to ground; $q'$ is ON when $q$ is OFF; large $C$ holds $V_{LO}$ constant.
+Solve each state.
+$q$ ON for $DT$: $v_L = V_{HI} - V_{LO}$, $i_L$ rises by $\Delta i_L = (V_{HI} - V_{LO})DT/L$.
+$q'$ ON for $(1-D)T$: $v_L = -V_{LO}$, $i_L$ falls by the same $\Delta i_L$.
+Join the segments with $\langle v_L\rangle = 0$: $(V_{HI} - V_{LO})D - V_{LO}(1-D) = 0$, so $V_{LO} = DV_{HI}$.
+$\langle i_C\rangle = 0$: $\langle i_L\rangle = I_{LO} = V_{LO}/R$; $i_L$ is a triangle between $I_{LO} \pm \Delta i_L/2$; $P_{in} = P_{out}$: $I_{HI} = DI_{LO}$.
+
+\paragraph{Power quality.}
+Source voltage $v = V_s\sin(\omega t)$; source current $i(t)$ periodic, any shape.
+Power factor $k_p = \langle p\rangle/(V_{rms}I_{rms})$, with $\langle p\rangle = \tfrac1T\int_0^T v\,i\,dt$ and $I_{rms} = \sqrt{\tfrac1T\int_0^T i^2\,dt}$; $k_p = k_dk_\theta$.
+Distortion factor $k_d = I_{1,rms}/I_{rms}$, with $I_{1,rms}$ the rms of the component of $i$ at the fundamental.
+Displacement factor $k_\theta = \cos\phi_1$, angle between $v$ and the fundamental of $i$.
+$THD = \sqrt{\sum_{n\ge2}I_{n,rms}^2}/I_{1,rms}$.
+Without dc ($\langle i\rangle = 0$): $THD = \sqrt{I_{rms}^2 - I_{1,rms}^2}/I_{1,rms}$ and $k_d = 1/\sqrt{1 + THD^2}$.
+Low-pass $LC$ filter, $L$ in series and $C$ across the load: passes below $f_0 = 1/(2\pi\sqrt{LC})$, attenuates above at $-40$ dB/decade.
+
+\paragraph{Fourier.}
+$f(t) = b_0/2 + \sum_{n\ge1}[a_n\sin(n\omega t) + b_n\cos(n\omega t)]$, with $a_n = \tfrac2T\int_0^T f\sin(n\omega t)\,dt$, $b_n = \tfrac2T\int_0^T f\cos(n\omega t)\,dt$; dc is $b_0/2 = \langle f\rangle$; $I_{n,rms} = \sqrt{(a_n^2 + b_n^2)/2}$.
+Odd $f$: $b_n = 0$. Even $f$: $a_n = 0$. $f(t) = -f(t - T/2)$: even $n$ are zero.
+Real power: $\langle p\rangle$ is a sum of terms $\langle\sin(\omega t)\sin(n\omega t - \phi_n)\rangle$, and $\sin A\sin B = \tfrac12[\cos(A - B) - \cos(A + B)]$.
+$n\ne1$: both cosines oscillate, at $(n-1)\omega$ and $(n+1)\omega$, a whole number of cycles per period, so each averages to zero.
+$n = 1$: $\cos(A - B) = \cos\phi_1$ is constant, so $\langle p\rangle = V_{rms}I_{1,rms}\cos\phi_1$.
+
+\paragraph{Rectifiers (AC/DC).}
+Diode, ON: a short, valid if $i_d \ge 0$. OFF: an open, valid if $v_d \le 0$.
+Method of assumed states, in each interval (single-phase: $v_s > 0$, then $v_s < 0$): (1) assume ON or OFF for each diode; (2) redraw with shorts and opens; (3) solve for $i_d$ of each ON diode and $v_d$ of each OFF diode; (4) all valid: done; one invalid: flip it and repeat.
+Assume first: the highest anode voltage is ON (when cathodes share a node); the lowest cathode voltage is ON (when anodes share a node).
+Large $L$ between the output $v_x$ and the load $R$: $i_L = I_L$, constant; $\langle v_L\rangle = 0$ gives $V_o = \langle v_x\rangle$ and $I_L = \langle v_x\rangle/R$; $i_s$ is $+I_L$, $0$, or $-I_L$ in each interval.
+Half-wave, one diode: source (voltage $v_s$, current $i_s$) $\to D \to R$; $v_o$ is the voltage across $R$. $v_s > 0$: $D$ ON, $v_o = v_s$, $i_s = v_s/R$. $v_s < 0$: $D$ OFF, $v_o = 0$, $i_s = 0$ ($k_p = 0.71$).
+Half-wave, two diodes: source $\to D_1 \to$ node $x \to L \to R$; $D_2$ from the return to node $x$. $v_s > 0$: $D_1$ ON, $v_x = v_s$, $i_s = I_L$. $v_s < 0$: $D_2$ ON, $v_x = 0$, $i_s = 0$. $\langle v_x\rangle = \tfrac1{2\pi}\int_0^\pi V_s\sin\theta\,d\theta = V_s/\pi$ ($k_p = 2/\pi$).
+Full-wave: four diodes, $L$, $R$; one pair is ON while $v_s > 0$ and the other pair while $v_s < 0$, so $v_x = \abs{v_s}$ and $i_s = \pm I_L$; the source delivers power in both halves ($k_p = 2\sqrt2/\pi$).
+Buffer $C_B$ across the dc output, single-phase: the source delivers $p_{ac}(t) = \langle p\rangle[1 - \cos(2\omega t)]$ and the dc load draws $\langle p\rangle$.
+The power into $C_B$ is $p_{ac}(t) - \langle p\rangle = -\langle p\rangle\cos(2\omega t)$: positive for a quarter of the grid period, when $C_B$ gains $\Delta E = \langle p\rangle/\omega$ and $v_C$ rises from $V_{min}$ to $V_{max}$.
+$\Delta E = \tfrac12C_B(V_{max}^2 - V_{min}^2)$, so $C_B = 2\langle p\rangle/(\omega(V_{max}^2 - V_{min}^2))$.
+
+\paragraph{Inverters (DC/AC).}
+H-bridge: two legs across the source $V_{dc}$; each leg has switch from $+$ to midpoint and a switch from midpoint to $-$; $v_{ac}$ is the left midpoint voltage minus the right midpoint voltage.
+Unfolder: (top left, bottom right ON) $v_{ac} = +V_{dc}$; then $v_{ac} = -V_{dc}$; $v_{ac}$ is a square wave: a fundamental plus harmonics $n = 3, 5, 7, \dots$ of amplitude $a_n = 4V_{dc}/(n\pi)$; $THD = 48\%$.
+A low-pass filter between $v_{ac}$ and the load removes the harmonics; the lowest is $n = 3$, so $f_0$ is below 3 times the output frequency, which needs large $L$ and $C$.
+Harmonic elimination: also hold $v_{ac} = 0$ for angle $\delta$ on each side of every zero crossing; then $a_n = 4V_{dc}\cos(n\delta)/(n\pi)$ for odd $n$.
+Harmonic $n$ is zero when $\cos(n\delta) = 0$: $\delta = \pi/6$ for the third, $\delta = \pi/10$ for the fifth.
+Harmonic cancellation: two H-bridges in series, each with source $V_{dc}/2$, one delayed so that one harmonic of the sum is zero; twice the switches, each at half the voltage.
+PWM: switch at $f_{sw} \gg$ the output frequency, with $D$ varying over the output period; the average of $v_{ac}$ over each $T$ is a sinusoid of amplitude $MV_{dc}$, $0 \le M \le 1$; the harmonics are at $f_{sw}$, so $LC$ is small.
+Solve: $a_1$ by the Fourier integral, $V_{1,rms} = a_1/\sqrt2$; $THD = \sqrt{V_{rms}^2 - V_{1,rms}^2}/V_{1,rms}$.
+
+\paragraph{Three-phase.}
+Balanced: $p_a(t) + p_b(t) + p_c(t)$ is constant, so $C_B$ is not required.
+Three-pulse rectifier: one diode per phase, cathodes joined at output $+$; output $-$ is the neutral; large $L$, so the output current is constant, $I_o$.
+The diode of the highest phase voltage is ON, each for $2\pi/3$: $v_{DC} = \max(v_{an}, v_{bn}, v_{cn})$.
+With $v_{an} = V_s\sin(\omega t)$, $v_{an}$ is highest and $i_a = I_o$ for $\pi/6 < \omega t < 5\pi/6$: $\langle p_a\rangle = \tfrac1{2\pi}\int_{\pi/6}^{5\pi/6}V_s\sin\theta\,I_o\,d\theta$ and $I_{a,rms} = I_o/\sqrt3$; then $k_p = \langle p_a\rangle/(V_{rms}I_{a,rms})$.
+
+\paragraph{Control.}
+Error $e$; the controller output is $u = K_Pe + K_I\int e\,dt + K_D\,de/dt$; in a converter $u$ is $D$.
+P: larger $K_P$ shortens the rise time and adds overshoot; P can leave a steady-state error.
+I: removes the steady-state error.
+D: reduces overshoot; amplifies noise.
+
+
+
+\section{Markets and planning}
+\paragraph{Economic dispatch (ED).}
+Choose every $P_i$ to minimize $\sum_i C_i(P_i)$ subject to $\sum_i P_i = L$ and $P_i^{min} \le P_i \le P_i^{max}$, with $C_i$ [\$/h] the cost of unit $i$ and $L$ the load.
+Solution with every unit inside its limits: all units have the same marginal cost $dC_i/dP_i = \lambda$ [\$/MWh], and $\sum_i P_i = L$.
+Wind and solar: subtract their output from $L$.
+Merit order, for offers at fixed prices: accept from the cheapest until the accepted MW equal $L$; the market price is the price of the last accepted offer.
+\textbf{Solving:}
+(1) $\mathcal L = \sum_i C_i(P_i) + \lambda\,(L - \sum_i P_i)$; set $\partial\mathcal L/\partial P_i = dC_i/dP_i - \lambda = 0$, and $\partial\mathcal L/\partial\lambda = L - \sum_i P_i = 0$.
+(2) For each unit, solve $dC_i/dP_i = \lambda$ for $P_i$;
+Substitute every $P_i$ into $\sum_i P_i = L$ and solve for $\lambda$; then compute each $P_i$ from $\lambda$.
+(3) Check $P_i$ against its limits; if outside a limit, set that limit, replace $L$ by $L - P_i$, and repeat (1)--(3) with the remaining units.
+A unit held at $P_i^{max}$ has marginal cost below $\lambda$; a unit held at $P_i^{min}$ has marginal cost above $\lambda$.
+
+\paragraph{Unit commitment (UC).}
+ED over time with on/off decisions $u_i(t) \in \{0,1\}$ for each unit.
+New constraints: ramp rates, minimum up and down time; reserve, $\sum_i u_i(t)P_i^{max} \ge L(t) + R(t)$.
+
+\paragraph{Optimal power flow (OPF).}
+DC-OPF: sets $\tilde V_k = 1$, line resistance to zero, and $\sin(\phi_k - \phi_m) = \phi_k - \phi_m$; variables are $P_i$ and $\phi_k$, constraints are linear with $P_{km} = B_{km}(\phi_k - \phi_m)$.
+
+\paragraph{Value of transmission.}
+Two regions joined by one line; flow $F$ goes from the low-price region $S$ to the high-price region $R$.
+Price in each region is marginal cost of its generation, $\lambda_S$ at output $P_S = D_S + F$ and $\lambda_R$ at output $P_R = D_R - F$.
+Transmission demand function (value of transmission): $\lambda^T(F) = \lambda_R(F) - \lambda_S(F)$ [\$/MWh].
+Transmission supply function (hourly marginal cost of capacity): $c^T = kl/8760$, with $k$ [\$/(MW$\cdot$km$\cdot$year)], line length $l$ [km].
+Optimal capacity $T$: $\lambda^T(T) = c^T$.
+
+
+\section{Frequency control and stability}
+Generator $i$ takes mechanical power $P_{m,i}$ from its turbine; its rotor speed $\omega_m$ gives $f = p\,\omega_m/(2\pi)$, with $p$ pole pairs.
+Swing equation: $J\omega_m\tfrac{d\omega_m}{dt} = \sum_i P_{m,i} - P_D$, with $J$ the combined moment of inertia of the rotors and $P_D$ the total load plus losses; $f$ is constant when the right side is zero.
+Load rises by $\Delta P$: the right side is $-\Delta P$, so the rotors decelerate at $\tfrac{d\omega_m}{dt} = -\Delta P/(J\omega_m)$ until primary control raises $\sum_i P_{m,i}$ by $\Delta P$; a larger $J\omega_m$ gives a slower fall.
+With $\omega_m$ measured in Hz, as in lecture, $\omega_m = f$ and $\tfrac{df}{dt} = -\Delta P/(J\omega_m)$.
+
+\paragraph{Primary control (seconds; local, automatic).}
+Primary control leaves $f \ne f^{nom}$ and ignores cost.
+The governor of generator $i$ measures $f$ and sets $P_i$ through the turbine valve by the droop characteristic: $f = f^{nom} - (\rho_if^{nom}/P_i^{max})(P_i - P_i^{ref})$, with $P_i^{ref}$ the output at $f^{nom}$ and droop coefficient $\rho_i$ (0.04 to 0.09).
+Solved for output: $P_i = P_i^{ref} + P_i^{max}(f^{nom} - f)/(\rho_if^{nom})$; $f$ stops falling, below $f^{nom}$, when $\sum_i P_i = P_D$.
+A problem that gives only $\rho$, $P^{max}$, and the load has $P_i^{ref} = 0$.
+Procedure, one generator, given load $P_D$, $\rho$, $P^{max}$, $P^{ref}$, find $f$: set $P = P_D$ in the droop characteristic.
+Procedure, several generators, given $P_D$ and each $\rho_i$, $P_i^{max}$, $P_i^{ref}$, find $f$ and each $P_i$: (1) $\Delta P = P_D - \sum_i P_i^{ref}$; (2) sum the output formulas, $\Delta P = \tfrac{f^{nom} - f}{f^{nom}}\sum_i P_i^{max}/\rho_i$, and solve for $f$; (3) each $P_i$ from the output formula at that $f$; (4) if $P_i > P_i^{max}$, set $P_i = P_i^{max}$ and repeat (1)--(3) for the others with $P_D$ replaced by $P_D - P_i^{max}$.
+Shortcut when every $\rho_i$ is equal: $P_i = P_i^{ref} + \Delta P\,P_i^{max}/\sum_i P_i^{max}$; then $f$ from the droop characteristic of any one generator.
+
+\paragraph{Secondary control (tens of seconds to minutes; central signal).}
+The control center raises $P_i^{ref}$ of each participating generator while $f < f^{nom}$ and stops at $f = f^{nom}$, where $\sum_i P_i^{ref} = P_D$.
+Areas joined by tie-lines (automatic generation control): area control error $ACE = (P_{net} - P_{net,sched}) + B_f(f - f^{nom})$, with $P_{net}$ the net tie-line export, $P_{net,sched}$ its scheduled value, and $B_f$ the frequency bias constant; $\Delta P_i^{ref} = -K_I\int ACE\,dt$ until $ACE = 0$.
+
+\paragraph{Tertiary control (five minutes to a day; central optimization).}
+The operator runs ED, OPF, or UC and dispatches each generator by cost; this restores the reserve that primary and secondary control used.
+
 
 \end{document}
