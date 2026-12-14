@@ -29,6 +29,7 @@
 \titlespacing*{\section}{0pt}{3.5ex plus 0.3ex minus 0.3ex}{0.5ex}
 \titlespacing*{\subsection}{0pt}{2.5ex plus 0.2ex minus 0.2ex}{0.3ex}
 \titlespacing*{\subsubsection}{0pt}{1.5ex plus 0.2ex minus 0.2ex}{0.2ex}
+\titlespacing*{\paragraph}{0em}{1.5ex plus 0.2ex minus 0.2ex}{1.0ex}
 
 \newcommand{\userMarginInMm}{15}
 \geometry{
@@ -521,6 +522,29 @@ Areas joined by tie-lines (automatic generation control): area control error $AC
 
 \paragraph{Tertiary control (five minutes to a day; central optimization).}
 The operator runs ED, OPF, or UC and dispatches each generator by cost; this restores the reserve that primary and secondary control used.
+
+\paragraph{Stability.}
+Steady-state: system returns to operating point after a small disturbance.
+Transient stability: system reaches stable operating point after a large disturbance.
+
+\paragraph{P--V curve (steady-state).}
+Plot of load power against load voltage magnitude $V_R$, at a fixed pf, for a source of constant voltage $V_S$ feeding the load through line reactance $X$.
+$V_R$ falls as $P$ rises, up to a maximum load $P_{max}$; a load above $P_{max}$ cannot be supplied.
+Inductive load (lagging pf, $Q > 0$): $V_R$ falls faster and $P_{max}$ is smaller.
+Capacitive load (leading pf, $Q < 0$): $V_R$ first rises with $P$, and $P_{max}$ is larger and occurs at a higher $V_R$.
+Use: operate at a $P$ where $V_R \ge 0.95$ p.u., which is well below $P_{max}$.
+Use: losing a line raises $X$ and losing reactive compensation makes the pf more lagging; each gives a curve with a smaller $P_{max}$, so the load must stay below the $P_{max}$ of the curve after the outage.
+
+
+\paragraph{Transient stability of one generator.}
+Model: the rest of the grid is one ideal source $V_\infty\angle0$ (infinite bus); the generator EMF is $E'\angle\delta$, joined to it by reactance $X$; $\delta$ is the phase of $E'$ minus the phase of $V_\infty$.
+Electrical power delivered: $P_e = (E'V_\infty/X)\sin\delta$; $P_m$ is the turbine power.
+Swing equation: $\tfrac{2H}{\omega_{syn}}\tfrac{d^2\delta}{dt^2} = P_m - P_e$, with $H = (0.5J\omega_{m,syn}^2)/S_{\rm rated}$ the inertia constant [s]; $\tfrac{d\delta}{dt} = \omega - \omega_{syn}$, so $\delta$ is constant at grid speed.
+Before the fault: $P_m = P_e$ at $\delta_0$.
+Fault at the terminals: terminal voltage is zero, so $P_e = 0$; $P_m > P_e$, the rotor accelerates, $\delta$ rises.
+Fault cleared at $\delta_{cl}$: $P_e = (E'V_\infty/X)\sin\delta_{cl} > P_m$, the rotor decelerates; it is still faster than the grid, so $\delta$ still rises.
+Stable if the rotor is back at grid speed before $\delta$ reaches $\delta_u = 180^\circ - \delta_0$; beyond $\delta_u$, $P_e < P_m$ and the rotor accelerates again.
+Equal area criterion: stable if $\int_{\delta_0}^{\delta_{cl}}(P_m - P_e)\,d\delta \le \int_{\delta_{cl}}^{\delta_u}(P_e - P_m)\,d\delta$.
 
 
 \end{document}
