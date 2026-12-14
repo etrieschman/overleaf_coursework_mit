@@ -1,0 +1,547 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{mathtools,amssymb}
+\usepackage{lipsum}
+\usepackage{hyperref}
+\usepackage{layout}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{amsthm}
+\newcommand*{\vertbar}[1][10ex]{\rule[-1ex]{0.5pt}{#1}}
+\newcommand*{\horzbar}{\rule[.5ex]{2.5ex}{0.5pt}}
+\newcommand{\norm}[2]{\left\lVert#1\right\rVert_#2}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+
+\title{6.2202 class notes}
+\author{Erich Trieschman}
+\date{2026 Fall semester}
+
+% compact spacing
+\usepackage{setspace}\setstretch{0.95}
+\usepackage{parskip}\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\usepackage{enumitem}
+\setlist[itemize]{topsep=2pt, itemsep=2pt, parsep=0pt, partopsep=0pt}
+\setlist[enumerate]{topsep=2pt, itemsep=2pt, parsep=0pt, partopsep=0pt}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{1.5ex plus 0.3ex minus 0.3ex}{0.5ex}
+\titlespacing*{\subsection}{0pt}{2.5ex plus 0.2ex minus 0.2ex}{0.3ex}
+\titlespacing*{\subsubsection}{0pt}{1.5ex plus 0.2ex minus 0.2ex}{0.2ex}
+\titlespacing*{\paragraph}{0pt}{1.0ex plus 0.1ex minus 0.1ex}{1.0ex}
+\definecolor{secblue}{RGB}{31,78,140}
+\definecolor{parorange}{RGB}{204,102,0}
+\titleformat{\section}{\normalfont\bfseries\color{secblue}}{\thesection}{1.0em}{}
+\titleformat{\subsection}{\small\bfseries\color{secblue}}{\thesubsection}{0.5em}{}
+\titleformat{\paragraph}[runin]{\small\bfseries\color{parorange}}{\theparagraph}{}{}{}
+
+\newcommand{\userMarginInMm}{10}
+\geometry{
+%  legal,
+ left=\userMarginInMm mm,
+ right=\userMarginInMm mm,
+ top=\userMarginInMm mm,
+ bottom=\userMarginInMm mm,
+ footskip=5mm}
+
+
+ \hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    pdfpagemode=FullScreen,
+}
+
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+\newcommand{\todo}[1]{\textit{\textcolor{orange}{ [#1]}}}
+    
+\lstset{frame=tb, language=Python,
+    aboveskip=3mm,
+  belowskip=3mm,
+  showstringspaces=false,
+  columns=flexible,
+  basicstyle={\small\ttfamily},
+  numbers=none,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve},
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=3}
+
+\begin{document}
+% \maketitle
+% \tableofcontents
+
+\section{Circuit review}
+% \paragraph{Laws.}
+% KCL: at every node, $\sum(\text{currents in}) = \sum(\text{currents out})$.
+% KVL: around every closed loop, $\sum V = 0$.
+
+\paragraph{Phasors.}
+$v(t) = V_{max}\cos(\omega t + \phi)$.
+Positive $\phi$ shifts the curve left and waveform occurs earlier.
+RMS value: $\tilde V = V_{rms} = V_{max}/\sqrt2$.
+% Power engineering reports $V_{rms}$, not $V_{max}$; state which you use.
+$v(t) = \text{Re}\{\tilde Ve^{\omega t + \phi}\}$.
+Phasor drops $e^{\omega t}$: $V = \tilde V\angle\phi$.
+$j = \sqrt{-1} = 1\angle90^\circ$, and $1/j = -j$.
+% Rectangular $\iff$ polar: $a + jb = \sqrt{a^2 + b^2}\,\angle\operatorname{atan2}(b,a)$, and $r\angle\theta = r\cos\theta + jr\sin\theta = re^{j\theta}$.
+% $(r_1\angle\theta_1)/(r_2\angle\theta_2) = (r_1/r_2)\angle(\theta_1 - \theta_2)$.
+Conjugate: $(r\angle\theta)^* = r\angle(-\theta)$.
+
+\paragraph{Elements.}
+% Sign convention: $I$ is defined entering the $+$ terminal of passive $V$.
+Impedance $Z = R + jX$ [$\Omega$], with resistance $R$ and reactance $X$.
+Polar: $Z = \abs Z\angle\theta$, $\abs Z = \sqrt{R^2 + X^2}$, $\tan\theta = X/R$.
+Admittance $Y = 1/Z = G + jB$ [S]
+% , with conductance $G$ and susceptance $B$; in polar $Y = (1/\abs Z)\angle(-\theta)$.
+Ohm's law: $V = IZ$, or $I = VY$.
+With $V = \tilde V\angle\phi_V$ and $I = \tilde I\angle\phi_I$, $\theta = \phi_V - \phi_I$.
+Inductor $L$: $v = L\,di/dt$, so $X_L = \omega L$.
+Capacitor $C$: $i = C\,dv/dt$, so $X_C = -1/(\omega C)$.
+Inductive (``lag''): $\theta > 0$, $\phi_I < \phi_V$, current occurs after voltage.
+Capacitive (``lead''): $\theta < 0$, $\phi_I > \phi_V$, current occurs before voltage.
+
+\paragraph{Solving.}
+Series: $Z_{eq} = Z_1 + Z_2 + \dots$; same $I$.
+Parallel: $Y_{eq} = Y_1 + Y_2 + \dots$, or $Z_{eq} = Z_1 Z_2/(Z_1 + Z_2)$ for two; same $V$.
+Voltage divider (series): $V_2 = V\cdot Z_2/(Z_1 + Z_2)$.
+Current divider (parallel): $I_2 = I\cdot Z_1/(Z_1 + Z_2)$.
+% Thevenin: a source $V_{Th}$ in series with $Z_{Th}$.
+% $V_{Th}$ is the open-circuit voltage at the terminals.
+% $Z_{Th}$ is the impedance seen at the terminals with independent sources zeroed (voltage source $\to$ short, current source $\to$ open), or $Z_{Th} = V_{oc}/I_{sc}$.
+Norton: a current source $I_N = V_{Th}/Z_{Th}$ in parallel with $Z_N = Z_{Th}$.
+$v = V_{\rm TH} + R_{\rm TH}i$ with $i$ coming into the circuit.
+
+\paragraph{Transients.}
+RC or RL circuit with a DC source: $x(t\geq 0) = x(\infty) + [x(0^+) - x(\infty)]\,e^{-t/\tau}$.
+Time constant $\tau = R_{Th}C$ (RC) or $L/R_{Th}$ (RL), with $R_{Th}$ seen by $v_C$ or $i_L$.
+$v_C$ and $i_L$ cannot jump: $x(0^+) = x(0^-)$.
+$x(\infty)$: capacitor open, inductor short.
+% Any other variable at $0^+$: redraw with $C$ as a voltage source $v_C(0^+)$ (or $L$ as a current source $i_L(0^+)$) and solve.
+Origin: particular solution (steady state) plus homogeneous $Ae^{-t/\tau}$, with $A$ set by $x(0^+)$.
+% Power absorbed by any element: $p(t) = v(t)\,i(t)$.
+Stored energy is $w(t) = \int_0^t p(t)\,dt = \int v(t)\,i(t)\,dt$.
+Capacitor: $i(t)\,dt = C\,dv$, so $w(t) = \int v(t)\,C\,dv = \tfrac12 C v(t)^2$.
+Inductor: $v(t)\,dt = L\,di$. %, so $w(t) = \int L\,i(t)\,di = \tfrac12 L i(t)^2$.
+
+
+
+\section{Power}
+\paragraph{Definitions.}
+Complex power $S = VI^* = P[W] + jQ[VAr]$ [VA] (>0 absorbed).
+% $S = P + jQ$, with real power $P$ [W] and reactive power $Q$ [VAr].
+Polar: $S = \tilde V\tilde I\angle\theta$, where $\theta = \phi_V - \phi_I$.
+So $P = \tfrac12 V_{max}I_{max}\cos\theta=\tilde V\tilde I\cos\theta$, $Q = P\tan\theta$.
+Power factor $\mathrm{pf} = \cos\theta = P/\abs S$.
+Lagging: $\theta > 0$, inductive, $Q > 0$, absorbs $Q$.
+Leading: $\theta < 0$, capacitive, $Q < 0$, supplies $Q$.
+Single element: $S = \tilde I^2 Z = \tilde V^2Y^*$.
+$\theta = \pm\arccos(\mathrm{pf})$, positive if lagging.
+
+% \paragraph{Load to element.}
+% Given $\abs S$ (or $P$) and a pf, lagging or leading.
+% $\theta = \pm\arccos(\mathrm{pf})$, positive if lagging.
+% As a current: $I = (S/V)^*$, so $\tilde I = \abs S/\tilde V$ and $\phi_I = \phi_V - \theta$.
+% As an impedance: $Z = \tilde V^2/S^*$.
+
+% \paragraph{Conservation.}
+% $\sum S = 0$ at a node and $P$ and $Q$ balance separately.
+% Power-factor correction: given $P$, pf $\theta_1$, bus $V = \tilde V\angle0$, target $\theta_2$; find $C$ in parallel with the load.
+% $S_L = P + jP\tan\theta_1$; $S_C = \abs V^2 Y^* = -j\omega C\tilde V^2$; $S_{src} = S_L + S_C = P + j(P\tan\theta_1 - \omega C\tilde V^2)$.
+% Target: $Q_{src} = P\tan\theta_2$, since $Q = P\tan\theta$ and $P$ is unchanged.
+
+
+
+
+\section{Three-phase and per unit}
+\paragraph{Definitions.}
+Balanced: phase b is phase a $\angle{-120^\circ}$, phase c is phase a $\angle{+120^\circ}$, for every voltage and current; solve phase a only.
+% Balanced line currents sum to zero, so the neutral carries no current and may be omitted.
+$V_{ln}$: phase to neutral, e.g.\ $V_{an}$.
+$V_{ll}$: phase to phase, $V_{ab} = V_{an} - V_{bn} = \sqrt3\,V_{an}\angle{+30^\circ}$.
+% Voltage ratings are $V_{ll}$ unless stated. 
+Relationship holds for both connection types.
+Line current: in a conductor between source and load ($I_a$).
+Phase current: in one load element; equals the line current in Y ($I_{ab}$ in $\Delta$).
+
+\paragraph{Connections.}
+Y: element between phase and neutral; element voltage $V_{ln}$, element current $I_a = V_{an}/Z_Y$.
+$\Delta$: element between two phases; element voltage $V_{ll}$, element current $I_{ab} = V_{ab}/Z_\Delta$.
+$I_a = I_{ab} - I_{ca} = \sqrt3\,I_{ab}\angle{-30^\circ}$.
+$\Delta$ to Y: $Z_Y = Z_\Delta/3$ gives the same line currents.
+
+\paragraph{Solving.}
+Convert every $\Delta$ to Y and every $V_{ll}$ to $V_{ln} = V_{ll}/\sqrt3\,\angle{-30^\circ}$.
+Draw phase a: source $V_{an}$, series source and line impedances, Y-equivalent load, neutral return; shunt elements line to neutral.
+A load given as $\abs{S_{3\phi}}$ (or $P$) and a pf at load voltage $V_{ll}$: $S_\phi = \abs{S_{3\phi}}\angle\theta/3 = P/(3\text{pf})\angle\theta$ with $\theta$ from pf; $Z_Y = \tilde V_{ln}^2/S_\phi^*$.
+
+\paragraph{Power.}
+$S_{3\phi} = 3V_{an}I_a^* = \sqrt3\,\tilde V_{ll}\tilde I_{line}\angle\theta$.
+Y: $\abs S_{3\phi} = 3\tilde V_{ln}^2/\abs{Z_Y}$. $\Delta$: $\abs S_{3\phi} = 3\tilde V_{ll}^2/\abs{Z_\Delta} = 9\tilde V_{ln}^2/\abs{Z_\Delta}$.
+
+\paragraph{Per unit.}
+$S_b$ for the network, three-phase, typically 100 MVA; one $V_b$ per zone, line-to-line, nominal.
+pu $=$ actual$/$base; scales magnitues only.
+Single-phase $I_b = S_b/V_b$, $Z_b = V_b^2/S_b$.
+Three-phase $V_{b,ln} = V_{b,ll}/\sqrt3$, $I_b = S_b/(\sqrt3 V_{b,ll})$, $Z_b = V_{b,ll}^2/S_b$; 
+Base change: $Z_{pu,new} = Z_{pu,old}\,(V_{b,old}/V_{b,new})^2\,(S_{b,new}/S_{b,old})$.
+In pu, $\abs{V_{ln}} = \abs{V_{ll}}$ and $S_\phi = S_{3\phi}$.
+Across a transformer, set the other side's $V_b$ by its line-to-line ratio; $Z_{pu}$ is the same on both sides and the ideal transformer drops out.
+
+
+
+
+\section{Power flow and admittance matrices}
+\paragraph{Admittance matrix.}
+Ground as reference; generators as current injections $I_k$; impedance loads and line charging as shunt admittances to ground; series impedances as $y_{km} = 1/Z_{km}$.
+KCL at each node gives $I_k = \sum_m Y_{km}V_m\implies I = YV$: $Y_{kk}$ = sum of all admittances touching $k$; $Y_{km} = -y_{km}$,; symmetric, singular without a shunt.
+Branch current $y_{km}(V_k - V_m)$.
+$Y = A^\top\operatorname{diag}(y_{\rm series})A + \operatorname{diag}(y_{\rm shunt})$.
+
+\paragraph{Power flow.}
+$S_k = V_k\sum_m Y_{km}^* V_m^*$, generation minus load; with $V_k = \tilde V_k\angle\phi_k$, $Y_{km} = \abs{Y_{km}}\angle\delta_{km}$: $P_k = \sum_m \tilde V_k\tilde V_m\abs{Y_{km}}\cos(\phi_k - \phi_m - \delta_{km})$, $Q_k$ the same with $\sin$.
+Bus types: PQ (load), PV (generator), slack (one; $\tilde V$, $\phi = 0$ given).
+Implicit (Newton): unknowns $x = [\phi\ (\text{PQ, PV});\ \tilde V\ (\text{PQ})]$, mismatch $f(x) = [P_k(x) - P_k^{given}\ (\text{PQ, PV});\ Q_k(x) - Q_k^{given}\ (\text{PQ})]$, $x \leftarrow x - J^{-1}f(x)$ from $\tilde V = 1$, $\phi = 0$, with $J = [\partial P/\partial\phi,\ \partial P/\partial\tilde V;\ \partial Q/\partial\phi,\ \partial Q/\partial\tilde V]$.
+Explicit (after): slack $P$, $Q$ and PV-bus $Q$ from their own equations.
+$P_{loss} = \sum_k P_k = \sum_{\text{lines}}\abs{I_{km}}^2 R_{km}$.
+
+
+
+\section{Power line models}
+\paragraph{Models.}
+% Per unit length: series $r$, $x$ [$\Omega$/km]; shunt $b$ [S/km], line charging, capacitive.
+Length $\ell$: $Z = (r + jx)\ell$, $Y = jb\ell$.
+Short line: $Z$ only.
+$\pi$ model: $Z$ in series, $Y/2$ to neutral at each end.
+% All values per phase; the line is one branch of the per-phase circuit.
+% Ampacity: maximum safe $\abs{I}$.
+
+\paragraph{Setup.}
+Sending end $S$, receiving end $R$.
+Load as parallel $G$ and $jB$: $Y_L = S_\phi^*/\tilde V_R^2 = (P_\phi - jQ_\phi)/\tilde V_R^2$, i.e.\ $R_L = \tilde V_R^2/P_\phi$, $X_L = \tilde V_R^2/Q_\phi$; $Y_R = Y_L + Y_{sh}/2$ ($\pi$ model), $Y_R = Y_L$ (short line).
+$I_{line} = V_R Y_R$, $V_S = V_R(1 + ZY_R)$, $I_S = I_{line} + V_S Y_{sh}/2$.
+$P_{loss} = 3\operatorname{Re}(V_S I_S^*) - P_{load} = 3\abs{I_{line}}^2 R$.
+$VR = (\abs{V_{R,NL}} - \abs{V_{R,FL}})/\abs{V_{R,FL}}$ at fixed $V_S$; no load is $Y_L = 0$: short line $V_{R,NL} = V_S$, $\pi$ model $V_{R,NL} = V_S \cdot (2/Y)/(Z + 2/Y)$.
+
+
+
+
+\section{Magnetism and magnetic circuits}
+
+\paragraph{Magnetism.}
+Magnetic field intensity $H$ [A/m].
+Permeability $\mu = \mu_r\mu_0$ [H/m]; $\mu_0 = 4\pi\times10^{-7}$ H/m (air).
+Magnetic flux density $B = \mu H$ [T $=$ Wb/m$^2$].
+Magnetic flux $\Phi = BA$ [Wb] through a cross-section of area $A_c$ [m$^2$].
+Flux linkage $\lambda = N\Phi = Li$ [Wb$\cdot$turn] for a coil of $N$ turns.
+Faraday: $v = d\lambda/dt = N\,d\Phi/dt$ [V].
+Ampère: $\oint H\,dl = I_{enc}$, the current passing through the loop formed by the path.
+For the mean core path of length $l$ [m] with uniform $H$, and a coil of $N$ turns carrying $i$ [A] threading the loop: $Hl = Ni$.
+$Ni$ is the magnetomotive force (MMF) $F$ [A$\cdot$turn].
+
+\paragraph{Magnetic circuit.}
+Electric $\iff$ Magnetic:
+EMF $V$ [V] $\iff$ MMF $F = Ni$ [A$\cdot$turn];
+current $I$ [A] $\iff$ flux $\Phi$ [Wb];
+resistance $R$ [$\Omega$] $\iff$ reluctance $\mathcal R = l/(\mu A)$ [A/Wb], for a segment of length $l$, area $A$, permeability $\mu$;
+KVL $\iff \sum F - \sum\mathcal R\Phi = 0$ around a loop (Ampère);
+KCL $\iff \sum\Phi = 0$ at a junction (flux continuity);
+Ohm's law $V = IR \iff F = \Phi\mathcal R$; series and parallel combine like resistance.
+Coil $=$ MMF source of value $Ni$, direction by the right-hand rule.
+One $\mathcal R$ per segment of distinct $l$, $\mu$, or $A$.
+Air gap: $\mathcal R_{gap} = l_{gap}/(\mu_0 A)$ dominates, since $\mu_0 \ll \mu_{core}$.
+
+\paragraph{Inductance.}
+Coil of $N$ turns on a single core of length $l$, area $A$:
+$L = \lambda / i = (N\Phi) / i = N^2/\mathcal R$ [H].
+Several segments: $L = N^2/\mathcal R_{total}$, with $\mathcal R_{total}$ seen by the coil.
+
+\paragraph{Saturation.}
+$B$ cannot exceed $B_{sat}$ anywhere in the core.
+Procedure: $F = Ni_{peak}$; $\Phi$ from the magnetic circuit; $B_k = \Phi_k/A_k$ in each segment $k$; $B_{sat} \ge \max_k B_k$, in the smallest $A_k$ carrying the largest $\Phi_k$.
+
+\paragraph{Losses.}
+Core, eddy: flux induces voltage in the core, voltage drives current, current heats; $\propto f^2B^2$; fix with laminations and silicon steel.
+Core, hysteresis: area of the $B$--$H$ loop per cycle; $\propto f\times$ area; fix by material.
+Winding, skin: AC current crowds to the surface; fix with Litz wire.
+Winding, proximity: one conductor's field induces eddy currents in its neighbors, worse with more layers; fix with fewer or interleaved layers, Litz wire.
+
+
+
+\section{Transformers}
+Two windings on one core, $N_1$ turns on the primary and $N_2$ on the secondary.
+Faraday on the primary, $V_1 = j\omega N_1 \Phi$, fixes the core flux $\Phi$.
+The same $\Phi$ links the secondary, so $V_2 = j\omega N_2 \Phi$ and $V_1/N_1 = V_2/N_2$, with or without a load.
+A load draws $I_2$; its MMF $N_2 I_2$ would change $\Phi$, so the primary draws the $I_1$ that cancels it.
+Dot: current into the dotted terminal of either winding drives flux the same way around the core.
+Define $I_1$ into the primary dot and $I_2$ out of the secondary dot; then $V_1$, $V_2$ are both $+$ at the dots and MMF balance is $N_1 I_1 - N_2 I_2 = \mathcal R\Phi$.
+Autotransformer: one winding with a tap; primary and secondary share turns.
+Tap changer: moves the tap to change $N_1/N_2$ for voltage control.
+
+\paragraph{Ideal.}
+$\mu\to\infty \implies \mathcal R\to 0 \implies N_1 I_1 = N_2 I_2$.
+Turns ratio $a = N_1/N_2$, so $V_1 = aV_2$, $I_1 = I_2/a$, and $S_1 = V_1 I_1^* = S_2$.
+
+\paragraph{Equivalent circuit (nonideal).}
+Circuit: primary terminals $\to Z_1 = R_1 + jX_1 \to (R_c \parallel jX_m) \to$ ideal $a{:}1 \to Z_2 = R_2 + jX_2 \to$ secondary terminals; $X_m = \omega L_m$ with $L_m = N_1^2/\mathcal R_{tot}$ (energy stored in core), $R_c$ core loss, $R_k$ winding resistance, $X_k$ leakage reactance.
+$Z_{eq1} = Z_1 + a^2 Z_2$; $Z_{sh} = R_c \parallel jX_m$.
+Load $Z_L$ across the secondary terminals; $Z_L' = a^2Z_L$.
+$I_1 = V_1/\big(Z_1 + Z_{sh}\parallel(a^2 Z_2 + Z_L')\big)$; with $Z_1 = Z_2 = 0$, $I_1 = V_1/Z_L' + V_1/Z_{sh}$.
+% OC test (secondary open; given $\tilde V_{oc}$, $\tilde I_{oc}$, $P_{oc}$): $Q_{oc} = \sqrt{(\tilde V_{oc}\tilde I_{oc})^2 - P_{oc}^2}$, $R_c = \tilde V_{oc}^2/P_{oc}$, $X_m = \tilde V_{oc}^2/Q_{oc}$.
+% SC test (secondary shorted; given $\tilde V_{sc}$, $\tilde I_{sc}$, $P_{sc}$): $R_{eq1} = P_{sc}/\tilde I_{sc}^2$, $\abs{Z_{eq1}} = \tilde V_{sc}/\tilde I_{sc}$, $X_{eq1} = \operatorname{sqrt}(\abs{Z_{eq1}}^2 - R_{eq1}^2)$.
+
+\paragraph{Solving.}
+Efficiency $\eta = P_{\rm out}/(P_{\rm out} + P_{\rm core} + P_{\rm copper})$.
+$P_{\rm core} = P_{oc}$, constant at rated voltage.
+$P_{\rm copper} = \tilde I_1^2 R_1 + \tilde I_2^2 R_2 = \tilde I_2^2 R_{eq2}$.
+Voltage regulation $VR$: $V_{2,NL} = V_1/a$ and $V_{2,FL} = V_1/a - I_2 Z_{eq2}$ at the given load; $VR = 0$ for an ideal source.
+Leading pf: the component of $I_2 Z_{eq2}$ along $V_{2,FL}$ can be negative, so $VR$ can be negative.
+
+\paragraph{Three-phase.}
+Three single-phase transformers, each side Y or $\Delta$; bank rating $S_{3\phi} = 3 S_{\rm transformer}$.
+Winding quantities: Y side $V_w = V_{ln}$, $I_w = I_{\rm line}$; $\Delta$ side $V_w = V_{ll}$, $I_w = I_{\rm line}/\sqrt3$.
+Per-transformer turns ratio $a = V_{1,w}/V_{2,w}$; line-to-line ratio $V_{1,ll}/V_{2,ll} = a$ (Y--Y, $\Delta$--$\Delta$), $a/\sqrt3$ ($\Delta$--Y), $\sqrt3 a$ (Y--$\Delta$).
+$\Delta$--Y and Y--$\Delta$ shift voltages and currents by $30^\circ$ between sides; magnitudes and powers unaffected.
+Procedure: convert line to winding quantities and $S_\phi = S_{3\phi}/3$; solve the single-phase problem on one transformer; convert back; add the $30^\circ$ only if a phasor is needed relative to the other side.
+
+
+
+
+\section{Machines}
+Rotor: rotating part. Stator: fixed part.
+Field winding: makes the flux (DC current $i_f$ or a permanent magnet).
+Armature winding: has the EMF induced in it; its current $i_a$ carries power.
+% Motor: electrical in, mechanical out. Generator: the reverse.
+$E_{\rm electric} = E_{\rm mech} + E_{\rm field} + E_{\rm loss}$.
+Four facts:
+(1) current in a coil makes a field, MMF $Ni$ (transformer primary; field winding of a machine);
+(2) a wire carrying $i$ in field $B$ is pushed sideways, $\vec F = i\,\vec l\times\vec B$ (torque in every motor);
+(3) a field changing inside a coil induces a voltage in the coil, and a current if the coil is closed (transformer secondary);
+(4) a wire moving at $\vec v$ relative to field $B$ has a voltage induced along it, $e = (\vec v\times\vec B)\cdot\vec l$, and a current if the wire is in a closed loop (generator; back EMF of a motor; rotor of an induction machine).
+Every machine: (1) makes the field, (4) gives the EMF, (2) gives the torque.
+Left-hand rule, motor: pointer $B$, middle $i$, thumb $F$.
+
+\paragraph{DC machines.}
+Stator: field; rotor: armature, fed DC through brushes; the commutator reverses coil's current so torque keeps one direction.
+(+) cheap drive, stable. ($-$) commutator wear.
+Circuit: terminals $\to R_a \to L_a \to$ back EMF $E = k_e\omega$, so $V = R_a i_a + L_a\,di_a/dt + k_e\omega$; steady state ($i_a$ constant) drops the $L_a$ term, and everything below assumes it.
+Motor ($i_a \to E$): $V = R_a i_a + k_e\omega$.
+Generator: $V = k_e\omega - R_a i_a$.
+Back EMF constant $k_e = (V - i_a R_a)/\omega$ [V$\cdot$s/rad]. Torque constant $k_t$ [N$\cdot$m/A] in $T = k_t i_a$.
+Power balance $P_{\rm mech} = E i_a = T\omega \implies k_e = k_t$.
+$P_{\rm in} = Vi_a = Ei_a + i_a^2 R_a$.
+Torque--speed: $\omega = V/k_e - TR_a/(k_e k_t)$, from no-load speed $\omega_0 = V/k_e$ ($T = 0$) to stall torque $T_0 = k_t V/R_a$ ($\omega = 0$).
+% Procedure: given $V$, $R_a$, $k_e = k_t$ and either $T$ or $\omega$, the line gives the other; $i_a = T/k_t$; then powers.
+
+\paragraph{Synchronous machines.}
+Stator: armature, three-phase; its currents make a field rotating at $\omega_s = \omega_e/p = 2\pi f_e/p$ [rad/s], $n_s = 60 f_e/p$ [rpm], $p$ pole pairs.
+Rotor: field, DC $i_f$ through slip rings or a permanent magnet; its poles lock to the rotating field, so the shaft turns at $\omega_s$.
+$p$ pole pairs: $\omega_s = \omega_e/p = 2\pi f_e/p$ [rad/s], $n_s = 60 f_e/p$ [rpm].
+Torque is steady only at $\omega_s$; else stator poles pass rotor poles and torque averages zero.
+Starting: squirrel cage or a VFD ramps $f_e$.
+(+) pf set by $i_f$; speed fixed by $f_e$. ($-$) not self-starting; needs a DC field supply.
+% Magnetic circuit: $(N_f i_f \to \mathcal R_{\rm gap} \to \mathcal R_{\rm rotor} \to \mathcal R_{\rm gap} \to N_f i_f) \parallel (\mathcal R_{\rm stator} \parallel \mathcal R_{\rm stator})$.
+Per-phase circuit, generator ($I_a \to$ stator): EMF $E_a \to R_s \to jX_s \to$ terminal $V_a$; problems set $R_s = 0$, so $V_a = E_a - jX_s I_a$.
+Motor: $V_a = E_a + jX_s I_a$.
+$E_a = k_f i_f\omega_e\angle\delta = (L_f/\sqrt2)\, i_f\omega_e\angle\delta$: magnitude set by $i_f$; power angle $\delta = \phi_{E_a} - \phi_{V_a}$ for generator (motor: $\phi_{V_a} - \phi_{E_a}$).
+$P_{3\phi} = 3\tilde V_a\tilde E_a\sin\delta/X_s$: delivered by a generator, absorbed by a motor.
+$Q_{3\phi} = 3\tilde V_a(\tilde E_a\cos\delta - \tilde V_a)/X_s$.
+Procedure, given $|S_{3\phi}|$, pf, $\tilde V_{ll}$, $X_s$: $I_a = (|S_{3\phi}|/(3\tilde V_a))\angle(-\theta)$ with $\theta$ from pf; then $E_a = V_a + jX_s I_a$ gives $\tilde E_a$.
+Procedure, given $\tilde E_a$, $P_{3\phi}$, $\tilde V_{ll}$, $X_s$: $\delta$ from the $P_{3\phi}$ equation; then $I_a = (E_a - V_a)/(jX_s)$ and $Q_{3\phi}$.
+Torque--speed curve is a vertical line.
+$T = P_{3\phi}/\omega_s$ is proportional to $\sin\delta$: maximum at $\delta = 90^\circ$, unstable for $\delta > 90^\circ$.
+Same torque in field quantities: $T = (\pi/2)\,p\,\Phi_rF_f\sin\delta$.
+$\Phi_r$ is the air-gap flux per pole, limited by $B_{\rm sat}$; $F_f = N_fi_f$ is the field MMF, limited by field heating.
+
+
+\paragraph{Induction machines.}
+Stator: same as above.
+Rotor: shorted conductors (squirrel cage); the stator field induces rotor current (4), and that current in the field makes torque (2).
+Slip $s = (n_s - n_r)/n_s$ with rotor speed $n_r$, so $\omega_m = (1-s)\omega_s$.
+(+) self-starting; low maintenance. ($-$) lagging pf. Speed control by VFD. Industrial motors.
+Per-phase circuit, line-to-neutral, a transformer with the rotor referred to the stator by turns ratio $a$: $V_1 \to R_s \to jX_s \to (R_c \parallel jX_m) \to jX_2' \to R_2'/s$.
+$R_s$, $X_s$: stator resistance and leakage reactance; $X_2' = a^2X_2$, $R_2' = a^2R_2$, $I_2' = I_2/a$; $E_1 = aE_2$ is the voltage after node $jX_s$.
+$R_2'/s = R_2' + R_2'(1-s)/s$: rotor copper loss in the first resistor, mechanical output in the second.
+Power, from $\tilde I_2'$: air-gap power $P_{gap} = 3\tilde I_2'^2 R_2'/s$; rotor copper loss $P_{rotor} = 3\tilde I_2'^2 R_2'$; $P_{mech} = P_{gap} - P_{rotor} = 3\tilde I_2'^2 R_2'(1-s)/s$; $T = P_{mech}/\omega_m$.
+Procedure, given $\tilde V_{ll}$, $s$, and circuit values: $V_1 = \tilde V_{ll}/\sqrt3\,\angle0$; $Z_{sh} = R_c \parallel jX_m$; $Z_r = R_2'/s + jX_2'$; $Z_{in} = R_s + jX_s + (Z_{sh} \parallel Z_r)$; $I_1 = V_1/Z_{in}$; $I_2' = I_1 Z_{sh}/(Z_{sh} + Z_r)$; then $P_{gap}$, $P_{mech}$, $T$.
+Torque--speed: starting (stall) torque at $s = 1$, rises to breakover torque, falls to zero at $\omega_s$; normal operation between breakover torque and $\omega_s$.
+
+
+\paragraph{Generation and wind}
+Carnot limit: $\eta_C = 1 - T_{cold}/T_{hot}$.
+$P_{wind} = \tfrac12\rho A v^3$, swept area $A = \pi D^2/4$, air density $\rho$, wind speed $v$ [m/s] upwind of the rotor.
+Wind speed at height $h$: $v_w(h) = v_{10}\,(h/h_{10})^a$, $a$ given.
+Betz limit: $P_{max} = 0.593\,P_{wind}$.
+Tip-speed ratio: $TSR = v_{tip}/v = \mathrm{rpm}\cdot\pi D/(60v)$.
+
+
+\paragraph{Solar}
+% Irradiance [W/m$^2$]; 1 sun $= 1$ kW/m$^2$; insolation [Wh/m$^2$].
+Model: current source $I_{SC}$ parallel with a diode (cathode down).
+The light makes a fixed current $I_{SC}$. At $V_{OC}$ the diode opens so $V$ never passes $V_{OC}$.
+I--V curve: $(0, I_{SC})$ to the knee $(V_{MP}, I_{MP})$, then falls to $(V_{OC}, 0)$.
+At knee, $P_{MP} = V_{MP}I_{MP} = FF\cdot V_{OC}I_{SC}$.
+A load $R$ operates where the curve meets the line $I = V/R$.
+Less irradiance lowers $I_{SC}$; hotter lowers $V_{OC}$.
+$R_S$ tilts horizontal part. $R_{SH}$ tilts vertical part.
+Series, $n$ cells: voltages $\times n$, current of weakest cell; bypass diodes skip shaded cell.
+Parallel, $m$ strings: currents $\times m$, same voltage; blocking diodes stop current flowing backward into a shaded string.
+
+
+
+\section{Converters}
+% Period $T = 1/f_{sw}$; duty cycle $D$ is the fraction of $T$ ON.
+% Switching loss: energy dissipated in the transistor at each ON/OFF transition; it grows with $f_{sw}$.
+% $\langle x\rangle = \tfrac1T\int_0^T x\,dt$; $X_{rms} = \sqrt{\langle x^2\rangle}$; 
+% A pulse of height $X$ lasting fraction $D$ of the period has $\langle x\rangle = DX$, $X_{rms} = \sqrt D\,X$.
+% Periodic steady state: $i_L$ and $v_C$ end each period where they started, so $\langle v_L\rangle = 0$ and $\langle i_C\rangle = 0$.
+
+\paragraph{DC/DC.}
+State 1: $q$ ON, $t_1 = DT$. State 2: $q'$ ON, $t_2 = (1-D)T$.
+$V_{IN}$ is constant. Large $C$: the output voltage $V_{OUT}$ is constant.
+$i_L$ and $v_C$ are continuous; $v_L$ and $i_C$ can jump.
+\textbf{Procedure.}
+(1) Redraw each state
+(2) Find $v_{L,1}$ and $v_{L,2}$ in terms of $V_{IN}$ and $V_{OUT}$: the voltage at the $+$ end of $L$ minus the voltage at the $-$ end.
+(3) $i_L$ changes by $v_{L,1}t_1/L$ in state 1 and by $v_{L,2}t_2/L$ in state 2. $\langle v_L\rangle = v_{L,1}t_1 + v_{L,2}t_2 = 0$. Solve for $V_{OUT}$ in terms of $V_{IN}$ and $D$.
+(4) Peak-to-peak ripple: $\Delta i_L = \abs{v_{L,1}}t_1/L$.
+(5) $\langle i_C\rangle = 0$: $I_{OUT} = V_{OUT}/R$. No losses: $V_{IN}I_{IN} = V_{OUT}I_{OUT}$.
+(6) $\langle i_L\rangle$: average KCL at a node of $L$, using $I_{IN}$ and $I_{OUT}$.
+
+
+\paragraph{Power quality and THD.}
+$k_p = \langle p\rangle/(V_{rms}I_{rms})$; sinusoidal $v$: $\langle p\rangle = V_{rms}I_{1,rms}\cos\phi_1$, with $\phi_1$ the angle between $v$ and $i_1$.
+$k_\theta = \cos\phi_1$; $k_d = I_{1,rms}/I_{rms}$; $k_p = k_dk_\theta$.
+Without DC, $THD = \sqrt{I_{rms}^2 - I_{1,rms}^2}/I_{1,rms}$; $k_d = 1/\sqrt{1 + THD^2}$.
+
+\paragraph{RMS.}
+$X_{rms}^2 = \langle x^2\rangle$. Split the period into pieces; add (fraction of the period) $\times$ (average of $x^2$ on that piece).
+Sinusoid of amplitude $A$: $\langle x^2\rangle = A^2\cdot\tfrac12$.
+Square wave $\pm A$: $\langle x^2\rangle = A^2$.
+Pulse of height $A$ for fraction $D$, zero otherwise: $\langle x^2\rangle = D\cdot A^2 + (1-D)\cdot0$.
+Square wave $\pm A$ held at zero for $\angle\delta$ on each side of 0-crossing: nonzero for fraction $1 - 4\delta/(2\pi)$, so $\langle x^2\rangle = A^2(1 - 2\delta/\pi)$.
+Half-wave rectified sinusoid: $\langle x^2\rangle = \tfrac12\cdot\tfrac{A^2}2$. Full-wave rectified: $\langle x^2\rangle = A^2/2$.
+Sum $x = y + z$: $\langle x^2\rangle = \langle y^2\rangle + \langle z^2\rangle + 2\langle yz\rangle$. $\langle yz\rangle = 0$ for harmonics at different $n$, and for dc with an ac of zero average.
+dc plus ac: $X_{rms}^2 = X_{dc}^2 + X_{ac,rms}^2$.
+Triangle between the values $-a$ and $+a$: $x$ is a straight line in time from $-a$ to $a$; $\langle x^2\rangle = \tfrac1{2a}\int_{-a}^{a}x^2\,dx = a^2/3$.
+Converter $i_L$ is dc plus a triangle with $a = \Delta i_L/2$: $\langle i_L^2\rangle = \langle i_L\rangle^2 + a^2/3 = \langle i_L\rangle^2 + \Delta i_L^2/12$.
+Fundamental of a square wave $\pm A$, from the Fourier integral with $\theta = \omega t$: $a_1 = \tfrac1\pi\int_0^{2\pi}x\sin\theta\,d\theta = \tfrac A\pi\int_0^{2\pi}\abs{\sin\theta}\,d\theta = 4A/\pi$, so $X_{1,rms} = a_1/\sqrt2 = 2\sqrt2A/\pi$.
+
+
+\paragraph{Rectifiers (AC/DC).}
+Diode, ON: a short, valid if $i_d \ge 0$. OFF: an open, valid if $v_d \le 0$.
+Method of assumed states, in each interval (single-phase: $v_s > 0$, then $v_s < 0$): (1) assume ON or OFF for each diode; (2) redraw with shorts and opens; (3) solve for $i_d$ of each ON diode and $v_d$ of each OFF diode; (4) all valid: done; one invalid: flip it and repeat.
+Assume first: the highest anode voltage is ON (when cathodes share a node); the lowest cathode voltage is ON (when anodes share a node).
+Large $L$ between the output $v_x$ and the load $R$: $i_L = I_L$, constant; $\langle v_L\rangle = 0$ gives $V_o = \langle v_x\rangle$ and $I_L = \langle v_x\rangle/R$; $i_s$ is $+I_L$, $0$, or $-I_L$ in each interval.
+Half-wave, one diode: source (voltage $v_s$, current $i_s$) $\to D \to R$; $v_o$ is the voltage across $R$. $v_s > 0$: $D$ ON, $v_o = v_s$, $i_s = v_s/R$. $v_s < 0$: $D$ OFF, $v_o = 0$, $i_s = 0$ ($k_p = 0.71$).
+Half-wave, two diodes: source $\to D_1 \to$ node $x \to L \to R$; $D_2$ from the return to node $x$. $v_s > 0$: $D_1$ ON, $v_x = v_s$, $i_s = I_L$. $v_s < 0$: $D_2$ ON, $v_x = 0$, $i_s = 0$. $\langle v_x\rangle = \tfrac1{2\pi}\int_0^\pi V_s\sin\theta\,d\theta = V_s/\pi$ ($k_p = 2/\pi$).
+Full-wave: four diodes, $L$, $R$; one pair is ON while $v_s > 0$ and the other pair while $v_s < 0$, so $v_x = \abs{v_s}$ and $i_s = \pm I_L$; the source delivers power in both halves ($k_p = 2\sqrt2/\pi$).
+Buffer $C_B$ across the dc output, single-phase: the source delivers $p_{ac}(t) = \langle p\rangle[1 - \cos(2\omega t)]$ and the dc load draws $\langle p\rangle$.
+The power into $C_B$ is $p_{ac}(t) - \langle p\rangle = -\langle p\rangle\cos(2\omega t)$: positive for a quarter of the grid period, when $C_B$ gains $\Delta E = \langle p\rangle/\omega$ and $v_C$ rises from $V_{min}$ to $V_{max}$.
+$\Delta E = \tfrac12C_B(V_{max}^2 - V_{min}^2)$, so $C_B = 2\langle p\rangle/(\omega(V_{max}^2 - V_{min}^2))$.
+
+\paragraph{Inverters (DC/AC).}
+H-bridge: two legs across the source $V_{dc}$; each leg has switch from $+$ to midpoint and a switch from midpoint to $-$; $v_{ac}$ is the left midpoint voltage minus the right midpoint voltage.
+Unfolder: (top left, bottom right ON) $v_{ac} = +V_{dc}$; then $v_{ac} = -V_{dc}$; $v_{ac}$ is a square wave: a fundamental plus harmonics $n = 3, 5, 7, \dots$ of amplitude $a_n = 4V_{dc}/(n\pi)$; $THD = 48\%$.
+A low-pass filter between $v_{ac}$ and the load removes the harmonics; the lowest is $n = 3$, so $f_0$ is below 3 times the output frequency, which needs large $L$ and $C$.
+Harmonic elimination: also hold $v_{ac} = 0$ for angle $\delta$ on each side of every zero crossing; then $a_n = 4V_{dc}\cos(n\delta)/(n\pi)$ for odd $n$.
+Harmonic $n$ is zero when $\cos(n\delta) = 0$: $\delta = \pi/6$ for the third, $\delta = \pi/10$ for the fifth.
+Harmonic cancellation: two H-bridges in series, each with source $V_{dc}/2$, one delayed so that one harmonic of the sum is zero; twice the switches, each at half the voltage.
+PWM: switch at $f_{sw} \gg$ the output frequency, with $D$ varying over the output period; the average of $v_{ac}$ over each $T$ is a sinusoid of amplitude $MV_{dc}$, $0 \le M \le 1$; the harmonics are at $f_{sw}$, so $LC$ is small.
+Solve: $a_1$ by the Fourier integral, $V_{1,rms} = a_1/\sqrt2$; $THD = \sqrt{V_{rms}^2 - V_{1,rms}^2}/V_{1,rms}$.
+
+\paragraph{Three-phase.}
+Balanced: $p_a(t) + p_b(t) + p_c(t)$ is constant, so $C_B$ is not required.
+Three-pulse rectifier: one diode per phase, cathodes joined at output $+$; output $-$ is the neutral; large $L$, so the output current is constant, $I_o$.
+The diode of the highest phase voltage is ON, each for $2\pi/3$: $v_{DC} = \max(v_{an}, v_{bn}, v_{cn})$.
+With $v_{an} = V_s\sin(\omega t)$, $v_{an}$ is highest and $i_a = I_o$ for $\pi/6 < \omega t < 5\pi/6$: $\langle p_a\rangle = \tfrac1{2\pi}\int_{\pi/6}^{5\pi/6}V_s\sin\theta\,I_o\,d\theta$ and $I_{a,rms} = I_o/\sqrt3$; then $k_p = \langle p_a\rangle/(V_{rms}I_{a,rms})$.
+
+\paragraph{Control.}
+Error $e$; the controller output is $u = K_Pe + K_I\int e\,dt + K_D\,de/dt$; in a converter $u$ is $D$.
+P: larger $K_P$ shortens the rise time and adds overshoot; P can leave a steady-state error.
+I: removes the steady-state error.
+D: reduces overshoot; amplifies noise.
+
+
+
+\section{Markets and planning}
+\paragraph{Economic dispatch (ED).}
+% Choose every $P_i$ to minimize $\sum_i C_i(P_i)$ subject to $\sum_i P_i = L$ and $P_i^{min} \le P_i \le P_i^{max}$, with $C_i$ [\$/h] the cost of unit $i$ and $L$ the load.
+% Solution with every unit inside its limits: all units have the same marginal cost $dC_i/dP_i = \lambda$ [\$/MWh], and $\sum_i P_i = L$.
+Wind and solar: subtract their output from $L$.
+% Merit order, for offers at fixed prices: accept from the cheapest until the accepted MW equal $L$; the market price is the price of the last accepted offer.
+\textbf{Solving:}
+(1) $\mathcal L = \sum_i C_i(P_i) + \lambda\,(L - \sum_i P_i)$; set $\partial\mathcal L/\partial P_i = dC_i/dP_i - \lambda = 0$, and $\partial\mathcal L/\partial\lambda = L - \sum_i P_i = 0$.
+(2) For each unit, solve $dC_i/dP_i = \lambda$ for $P_i$;
+Substitute every $P_i$ into $\sum_i P_i = L$ and solve for $\lambda$; then compute each $P_i$ from $\lambda$.
+(3) Check $P_i$ against its limits; if outside a limit, set that limit, replace $L$ by $L - P_i$, and repeat (1)--(3) with the remaining units.
+A unit held at $P_i^{max}$ has marginal cost below $\lambda$; a unit held at $P_i^{min}$ has marginal cost above $\lambda$.
+
+% \paragraph{Unit commitment (UC).}
+% ED over time with on/off decisions $u_i(t) \in \{0,1\}$ for each unit.
+% New constraints: ramp rates, minimum up and down time; reserve, $\sum_i u_i(t)P_i^{max} \ge L(t) + R(t)$.
+
+% \paragraph{Optimal power flow (OPF).}
+% DC-OPF: sets $\tilde V_k = 1$, line resistance to zero, and $\sin(\phi_k - \phi_m) = \phi_k - \phi_m$; variables are $P_i$ and $\phi_k$, constraints are linear with $P_{km} = B_{km}(\phi_k - \phi_m)$.
+
+\paragraph{Value of transmission.}
+Flow $F$ from the low-price region $S$ to the high-price region $R$; with demands $D_S$, $D_R$: $P_S = D_S + F$, $P_R = D_R - F$.
+Demand for transmission: $\lambda^T(F) = MC_R(D_R - F) - MC_S(D_S + F)$ [\$/MWh]; constant $MC$: this is the maximum price of transmission.
+Supply of transmission: $c^T = kl/8760$, with $k$ [\$/(MW$\cdot$km$\cdot$year)] and $l$ [km].
+Optimal capacity $T$: $\lambda^T(T) = c^T$.
+
+
+\section{Frequency control and stability}
+Generator $i$ takes mechanical power $P_{m,i}$ from its turbine; its rotor speed $\omega_m$ gives $f = p\,\omega_m/(2\pi)$, with $p$ pole pairs.
+Swing equation: $J\omega_m\tfrac{d\omega_m}{dt} = \sum_i P_{m,i} - P_D$, with $J$ the combined moment of inertia of the rotors and $P_D$ the total load plus losses; $f$ is constant when the right side is zero.
+Load rises by $\Delta P$: the right side is $-\Delta P$, so the rotors decelerate at $\tfrac{d\omega_m}{dt} = -\Delta P/(J\omega_m)$ until primary control raises $\sum_i P_{m,i}$ by $\Delta P$; a larger $J\omega_m$ gives a slower fall.
+With $\omega_m$ measured in Hz, as in lecture, $\omega_m = f$ and $\tfrac{df}{dt} = -\Delta P/(J\omega_m)$.
+
+\paragraph{Primary control (seconds; local, automatic).}
+Primary control leaves $f \ne f^{nom}$ and ignores cost.
+The governor of generator $i$ measures $f$ and sets $P_i$ through the turbine valve by the droop characteristic: $f = f^{nom} - (\rho_if^{nom}/P_i^{max})(P_i - P_i^{ref})$, with $P_i^{ref}$ the output at $f^{nom}$ and droop coefficient $\rho_i$ (0.04 to 0.09).
+Solved for output: $P_i = P_i^{ref} + P_i^{max}(f^{nom} - f)/(\rho_if^{nom})$; $f$ stops falling, below $f^{nom}$, when $\sum_i P_i = P_D$.
+A problem that gives only $\rho$, $P^{max}$, and the load has $P_i^{ref} = 0$.
+Procedure, one generator, given load $P_D$, $\rho$, $P^{max}$, $P^{ref}$, find $f$: set $P = P_D$ in the droop characteristic.
+Procedure, several generators, given $P_D$ and each $\rho_i$, $P_i^{max}$, $P_i^{ref}$, find $f$ and each $P_i$: (1) $\Delta P = P_D - \sum_i P_i^{ref}$; (2) sum the output formulas, $\Delta P = \tfrac{f^{nom} - f}{f^{nom}}\sum_i P_i^{max}/\rho_i$, and solve for $f$; (3) each $P_i$ from the output formula at that $f$; (4) if $P_i > P_i^{max}$, set $P_i = P_i^{max}$ and repeat (1)--(3) for the others with $P_D$ replaced by $P_D - P_i^{max}$.
+Shortcut when every $\rho_i$ is equal: $P_i = P_i^{ref} + \Delta P\,P_i^{max}/\sum_i P_i^{max}$; then $f$ from the droop characteristic of any one generator.
+
+\paragraph{Secondary control (tens of seconds to minutes; central signal).}
+The control center raises $P_i^{ref}$ of each participating generator while $f < f^{nom}$ and stops at $f = f^{nom}$, where $\sum_i P_i^{ref} = P_D$.
+Areas joined by tie-lines (automatic generation control): area control error $ACE = (P_{net} - P_{net,sched}) + B_f(f - f^{nom})$, with $P_{net}$ the net tie-line export, $P_{net,sched}$ its scheduled value, and $B_f$ the frequency bias constant; $\Delta P_i^{ref} = -K_I\int ACE\,dt$ until $ACE = 0$.
+
+\paragraph{Tertiary control (five minutes to a day; central optimization).}
+The operator runs ED, OPF, or UC and dispatches by cost.
+
+\paragraph{P--V curve (steady-state).}
+Steady-state: system returns to operating point after a small disturbance.
+Plot of load power against load voltage magnitude $V_R$, at a fixed pf, for a source of constant voltage $V_S$ feeding the load through line reactance $X$.
+$V_R$ falls as $P$ rises, up to a maximum load $P_{max}$; a load above $P_{max}$ cannot be supplied.
+Inductive load (lagging pf, $Q > 0$): $V_R$ falls faster and $P_{max}$ is smaller.
+Capacitive load (leading pf, $Q < 0$): $V_R$ first rises with $P$, and $P_{max}$ is larger and occurs at a higher $V_R$.
+Use: operate at a $P$ where $V_R \ge 0.95$ p.u., which is well below $P_{max}$.
+Use: losing a line raises $X$ and losing reactive compensation makes the pf more lagging; each gives a curve with a smaller $P_{max}$, so the load must stay below the $P_{max}$ of the curve after the outage.
+
+
+\paragraph{Transient stability of one generator.}
+Model: generator EMF $E'\angle\delta$ joined by reactance $X$ to the grid, an ideal source $V_\infty\angle0$.
+$P_e = (E'V_\infty/X)\sin\delta$; $P_m$ is the turbine power, constant.
+Swing equation: $\tfrac{2H}{\omega_{syn}}\tfrac{d^2\delta}{dt^2} = P_m - P_e$, with $\omega_{syn} = 2\pi f$, $P_m$ and $P_e$ in per unit of the rating, $\delta$ in rad, $H = (0.5J\omega_{m,syn}^2)/S_{\rm rated}$ [s]; $\tfrac{d\delta}{dt} = \omega - \omega_{syn}$.
+Before the fault: $P_m = P_e = (E'V_\infty/X)\sin\delta_0$ and $\tfrac{d\delta}{dt} = 0$.
+During a fault at the terminals: $P_e = 0$, so $\tfrac{d^2\delta}{dt^2} = \omega_{syn}P_m/(2H)$, a constant; integrate twice: $\delta(t) = \delta_0 + \tfrac{\omega_{syn}P_m}{4H}t^2$.
+Fault cleared at time $t_{cl}$: $\delta_{cl} = \delta(t_{cl})$.
+After clearing: $P_e = (E'V_\infty/X)\sin\delta_{cl} > P_m$, so $\tfrac{d\delta}{dt}$ falls; it is still positive, so $\delta$ still rises.
+Stable if $\tfrac{d\delta}{dt}$ returns to zero before $\delta$ reaches $\delta_u = \pi - \delta_0$; beyond $\delta_u$, $P_e < P_m$ and $\tfrac{d\delta}{dt}$ rises again.
+Equal area criterion: stable if $P_m(\delta_{cl} - \delta_0) \le \int_{\delta_{cl}}^{\delta_u}((E'V_\infty/X)\sin\delta - P_m)\,d\delta$.
+Critical clearing angle, from equality: $\cos\delta_{cr} = (\pi - 2\delta_0)\sin\delta_0 - \cos\delta_0$.
+
+
+
+\end{document}

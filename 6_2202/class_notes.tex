@@ -413,29 +413,37 @@ Switching loss: energy dissipated in the transistor at each ON/OFF transition; i
 $\langle x\rangle = \tfrac1T\int_0^T x\,dt$; $X_{rms} = \sqrt{\langle x^2\rangle}$; a pulse of height $X$ lasting fraction $D$ of the period has $\langle x\rangle = DX$, $X_{rms} = \sqrt D\,X$.
 Periodic steady state: $i_L$ and $v_C$ end each period where they started, so $\langle v_L\rangle = 0$ and $\langle i_C\rangle = 0$.
 
-\paragraph{Buck (DC/DC).}
-Circuit: source $V_{HI} \to$ switch $q \to$ node $sw \to L \to$ output $V_{LO}$ across $C \parallel R$; switch $q'$ from node $sw$ to ground; $q'$ is ON when $q$ is OFF; large $C$ holds $V_{LO}$ constant.
-Solve each state.
-$q$ ON for $DT$: $v_L = V_{HI} - V_{LO}$, $i_L$ rises by $\Delta i_L = (V_{HI} - V_{LO})DT/L$.
-$q'$ ON for $(1-D)T$: $v_L = -V_{LO}$, $i_L$ falls by the same $\Delta i_L$.
-Join the segments with $\langle v_L\rangle = 0$: $(V_{HI} - V_{LO})D - V_{LO}(1-D) = 0$, so $V_{LO} = DV_{HI}$.
-$\langle i_C\rangle = 0$: $\langle i_L\rangle = I_{LO} = V_{LO}/R$; $i_L$ is a triangle between $I_{LO} \pm \Delta i_L/2$; $P_{in} = P_{out}$: $I_{HI} = DI_{LO}$.
+\paragraph{DC/DC.}
+State 1: $q$ ON, $t_1 = DT$. State 2: $q'$ ON, $t_2 = (1-D)T$.
+$V_{IN}$ is constant. Large $C$: the output voltage $V_{OUT}$ is constant.
+$i_L$ and $v_C$ are continuous; $v_L$ and $i_C$ can jump.
+\textbf{Procedure.}
+(1) Redraw each state: ON is a short, OFF is an open.
+(2) Find $v_{L,1}$ and $v_{L,2}$: the voltage at the $+$ end of $L$ minus the voltage at the $-$ end, in terms of $V_{IN}$ and $V_{OUT}$.
+(3) $i_L$ changes by $v_{L,1}t_1/L$ in state 1 and by $v_{L,2}t_2/L$ in state 2. $\langle v_L\rangle = v_{L,1}t_1 + v_{L,2}t_2 = 0$. Solve for $V_{OUT}$ in terms of $V_{IN}$ and $D$.
+(4) Peak-to-peak ripple: $\Delta i_L = \abs{v_{L,1}}t_1/L = \abs{v_{L,2}}t_2/L$.
+(5) $\langle i_C\rangle = 0$: $I_{OUT} = V_{OUT}/R$. No losses: $V_{IN}I_{IN} = V_{OUT}I_{OUT}$.
+(6) $\langle i_L\rangle$: average KCL at a node of $L$, using $I_{IN}$ and $I_{OUT}$.
 
-\paragraph{Power quality.}
-Source voltage $v = V_s\sin(\omega t)$; source current $i(t)$ periodic, any shape.
-Power factor $k_p = \langle p\rangle/(V_{rms}I_{rms})$, with $\langle p\rangle = \tfrac1T\int_0^T v\,i\,dt$ and $I_{rms} = \sqrt{\tfrac1T\int_0^T i^2\,dt}$; $k_p = k_dk_\theta$.
-Distortion factor $k_d = I_{1,rms}/I_{rms}$, with $I_{1,rms}$ the rms of the component of $i$ at the fundamental.
-Displacement factor $k_\theta = \cos\phi_1$, angle between $v$ and the fundamental of $i$.
-$THD = \sqrt{\sum_{n\ge2}I_{n,rms}^2}/I_{1,rms}$.
-Without dc ($\langle i\rangle = 0$): $THD = \sqrt{I_{rms}^2 - I_{1,rms}^2}/I_{1,rms}$ and $k_d = 1/\sqrt{1 + THD^2}$.
-Low-pass $LC$ filter, $L$ in series and $C$ across the load: passes below $f_0 = 1/(2\pi\sqrt{LC})$, attenuates above at $-40$ dB/decade.
 
-\paragraph{Fourier.}
-$f(t) = b_0/2 + \sum_{n\ge1}[a_n\sin(n\omega t) + b_n\cos(n\omega t)]$, with $a_n = \tfrac2T\int_0^T f\sin(n\omega t)\,dt$, $b_n = \tfrac2T\int_0^T f\cos(n\omega t)\,dt$; dc is $b_0/2 = \langle f\rangle$; $I_{n,rms} = \sqrt{(a_n^2 + b_n^2)/2}$.
-Odd $f$: $b_n = 0$. Even $f$: $a_n = 0$. $f(t) = -f(t - T/2)$: even $n$ are zero.
-Real power: $\langle p\rangle$ is a sum of terms $\langle\sin(\omega t)\sin(n\omega t - \phi_n)\rangle$, and $\sin A\sin B = \tfrac12[\cos(A - B) - \cos(A + B)]$.
-$n\ne1$: both cosines oscillate, at $(n-1)\omega$ and $(n+1)\omega$, a whole number of cycles per period, so each averages to zero.
-$n = 1$: $\cos(A - B) = \cos\phi_1$ is constant, so $\langle p\rangle = V_{rms}I_{1,rms}\cos\phi_1$.
+\paragraph{Power quality and THD.}
+$k_p = \langle p\rangle/(V_{rms}I_{rms})$; sinusoidal $v$: $\langle p\rangle = V_{rms}I_{1,rms}\cos\phi_1$, with $\phi_1$ the angle between $v$ and $i_1$.
+$k_\theta = \cos\phi_1$; $k_d = I_{1,rms}/I_{rms}$; $k_p = k_dk_\theta$.
+Without DC, $THD = \sqrt{I_{rms}^2 - I_{1,rms}^2}/I_{1,rms}$; $k_d = 1/\sqrt{1 + THD^2}$.
+
+\paragraph{RMS.}
+$X_{rms}^2 = \langle x^2\rangle$. Split the period into pieces; add (fraction of the period) $\times$ (average of $x^2$ on that piece).
+Sinusoid of amplitude $A$: $\langle x^2\rangle = A^2\cdot\tfrac12$.
+Square wave $\pm A$: $x^2 = A^2$ at all times, so $\langle x^2\rangle = A^2$.
+Pulse of height $A$ for fraction $D$, zero otherwise: $\langle x^2\rangle = D\cdot A^2 + (1-D)\cdot0$.
+Square wave $\pm A$ held at zero for angle $\delta$ on each side of every zero crossing: nonzero for fraction $1 - 4\delta/(2\pi)$, so $\langle x^2\rangle = A^2(1 - 2\delta/\pi)$.
+Half-wave rectified sinusoid: sinusoid for half the period, zero for half, so $\langle x^2\rangle = \tfrac12\cdot\tfrac{A^2}2$. Full-wave rectified: $x^2$ is the same as for the sinusoid, $A^2/2$.
+Sum $x = y + z$: $\langle x^2\rangle = \langle y^2\rangle + \langle z^2\rangle + 2\langle yz\rangle$. $\langle yz\rangle = 0$ for harmonics at different $n$, and for dc with an ac of zero average.
+So harmonics: $X_{rms}^2 = \sum_nX_{n,rms}^2$. dc plus ac: $X_{rms}^2 = X_{dc}^2 + X_{ac,rms}^2$.
+Triangle between the values $-a$ and $+a$: $x$ is a straight line in time, so it is at every value from $-a$ to $a$ for equal time; $\langle x^2\rangle = \tfrac1{2a}\int_{-a}^{a}x^2\,dx = a^2/3$.
+Converter $i_L$ is dc plus a triangle with $a = \Delta i_L/2$: $\langle i_L^2\rangle = \langle i_L\rangle^2 + a^2/3 = \langle i_L\rangle^2 + \Delta i_L^2/12$.
+Fundamental of a square wave $\pm A$, from the Fourier integral with $\theta = \omega t$: $a_1 = \tfrac1\pi\int_0^{2\pi}x\sin\theta\,d\theta = \tfrac A\pi\int_0^{2\pi}\abs{\sin\theta}\,d\theta = 4A/\pi$, so $X_{1,rms} = a_1/\sqrt2 = 2\sqrt2A/\pi$.
+
 
 \paragraph{Rectifiers (AC/DC).}
 Diode, ON: a short, valid if $i_d \ge 0$. OFF: an open, valid if $v_d \le 0$.
@@ -494,10 +502,9 @@ New constraints: ramp rates, minimum up and down time; reserve, $\sum_i u_i(t)P_
 DC-OPF: sets $\tilde V_k = 1$, line resistance to zero, and $\sin(\phi_k - \phi_m) = \phi_k - \phi_m$; variables are $P_i$ and $\phi_k$, constraints are linear with $P_{km} = B_{km}(\phi_k - \phi_m)$.
 
 \paragraph{Value of transmission.}
-Two regions joined by one line; flow $F$ goes from the low-price region $S$ to the high-price region $R$.
-Price in each region is marginal cost of its generation, $\lambda_S$ at output $P_S = D_S + F$ and $\lambda_R$ at output $P_R = D_R - F$.
-Transmission demand function (value of transmission): $\lambda^T(F) = \lambda_R(F) - \lambda_S(F)$ [\$/MWh].
-Transmission supply function (hourly marginal cost of capacity): $c^T = kl/8760$, with $k$ [\$/(MW$\cdot$km$\cdot$year)], line length $l$ [km].
+Flow $F$ from the low-price region $S$ to the high-price region $R$; with demands $D_S$, $D_R$: $P_S = D_S + F$, $P_R = D_R - F$.
+Demand for transmission: $\lambda^T(F) = MC_R(D_R - F) - MC_S(D_S + F)$ [\$/MWh]; constant $MC$: this is the maximum price of transmission.
+Supply of transmission: $c^T = kl/8760$, with $k$ [\$/(MW$\cdot$km$\cdot$year)] and $l$ [km].
 Optimal capacity $T$: $\lambda^T(T) = c^T$.
 
 
@@ -523,11 +530,8 @@ Areas joined by tie-lines (automatic generation control): area control error $AC
 \paragraph{Tertiary control (five minutes to a day; central optimization).}
 The operator runs ED, OPF, or UC and dispatches each generator by cost; this restores the reserve that primary and secondary control used.
 
-\paragraph{Stability.}
-Steady-state: system returns to operating point after a small disturbance.
-Transient stability: system reaches stable operating point after a large disturbance.
-
 \paragraph{P--V curve (steady-state).}
+Steady-state: system returns to operating point after a small disturbance.
 Plot of load power against load voltage magnitude $V_R$, at a fixed pf, for a source of constant voltage $V_S$ feeding the load through line reactance $X$.
 $V_R$ falls as $P$ rises, up to a maximum load $P_{max}$; a load above $P_{max}$ cannot be supplied.
 Inductive load (lagging pf, $Q > 0$): $V_R$ falls faster and $P_{max}$ is smaller.
@@ -535,16 +539,18 @@ Capacitive load (leading pf, $Q < 0$): $V_R$ first rises with $P$, and $P_{max}$
 Use: operate at a $P$ where $V_R \ge 0.95$ p.u., which is well below $P_{max}$.
 Use: losing a line raises $X$ and losing reactive compensation makes the pf more lagging; each gives a curve with a smaller $P_{max}$, so the load must stay below the $P_{max}$ of the curve after the outage.
 
-
 \paragraph{Transient stability of one generator.}
-Model: the rest of the grid is one ideal source $V_\infty\angle0$ (infinite bus); the generator EMF is $E'\angle\delta$, joined to it by reactance $X$; $\delta$ is the phase of $E'$ minus the phase of $V_\infty$.
-Electrical power delivered: $P_e = (E'V_\infty/X)\sin\delta$; $P_m$ is the turbine power.
-Swing equation: $\tfrac{2H}{\omega_{syn}}\tfrac{d^2\delta}{dt^2} = P_m - P_e$, with $H = (0.5J\omega_{m,syn}^2)/S_{\rm rated}$ the inertia constant [s]; $\tfrac{d\delta}{dt} = \omega - \omega_{syn}$, so $\delta$ is constant at grid speed.
-Before the fault: $P_m = P_e$ at $\delta_0$.
-Fault at the terminals: terminal voltage is zero, so $P_e = 0$; $P_m > P_e$, the rotor accelerates, $\delta$ rises.
-Fault cleared at $\delta_{cl}$: $P_e = (E'V_\infty/X)\sin\delta_{cl} > P_m$, the rotor decelerates; it is still faster than the grid, so $\delta$ still rises.
-Stable if the rotor is back at grid speed before $\delta$ reaches $\delta_u = 180^\circ - \delta_0$; beyond $\delta_u$, $P_e < P_m$ and the rotor accelerates again.
-Equal area criterion: stable if $\int_{\delta_0}^{\delta_{cl}}(P_m - P_e)\,d\delta \le \int_{\delta_{cl}}^{\delta_u}(P_e - P_m)\,d\delta$.
+Transient stability: system reaches stable operating point after a large disturbance.
+Model: generator EMF $E'\angle\delta$ joined by reactance $X$ to the grid, an ideal source $V_\infty\angle0$.
+$P_e = (E'V_\infty/X)\sin\delta$; $P_m$ is the turbine power, constant.
+Swing equation: $\tfrac{2H}{\omega_{syn}}\tfrac{d^2\delta}{dt^2} = P_m - P_e$, with $\omega_{syn} = 2\pi f$, $P_m$ and $P_e$ in per unit of the rating, $\delta$ in rad, $H = (0.5J\omega_{m,syn}^2)/S_{\rm rated}$ [s]; $\tfrac{d\delta}{dt} = \omega - \omega_{syn}$.
+Before the fault: $P_m = P_e = (E'V_\infty/X)\sin\delta_0$ and $\tfrac{d\delta}{dt} = 0$.
+During a fault at the terminals: $P_e = 0$, so $\tfrac{d^2\delta}{dt^2} = \omega_{syn}P_m/(2H)$, a constant; integrate twice: $\delta(t) = \delta_0 + \tfrac{\omega_{syn}P_m}{4H}t^2$.
+Fault cleared at time $t_{cl}$: $\delta_{cl} = \delta(t_{cl})$.
+After clearing: $P_e = (E'V_\infty/X)\sin\delta_{cl} > P_m$, so $\tfrac{d\delta}{dt}$ falls; it is still positive, so $\delta$ still rises.
+Stable if $\tfrac{d\delta}{dt}$ returns to zero before $\delta$ reaches $\delta_u = \pi - \delta_0$; beyond $\delta_u$, $P_e < P_m$ and $\tfrac{d\delta}{dt}$ rises again.
+Equal area criterion: stable if $P_m(\delta_{cl} - \delta_0) \le \int_{\delta_{cl}}^{\delta_u}((E'V_\infty/X)\sin\delta - P_m)\,d\delta$.
+Critical clearing angle, from equality: $\cos\delta_{cr} = (\pi - 2\delta_0)\sin\delta_0 - \cos\delta_0$.
 
 
 \end{document}
