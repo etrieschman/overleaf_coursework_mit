@@ -358,7 +358,7 @@ Procedure, given $\tilde E_a$, $P_{3\phi}$, $\tilde V_{ll}$, $X_s$: $\delta$ fro
 Torque--speed curve is a vertical line.
 $T = P_{3\phi}/\omega_s$ is proportional to $\sin\delta$: maximum at $\delta = 90^\circ$, unstable for $\delta > 90^\circ$.
 Same torque in field quantities: $T = (\pi/2)\,p\,\Phi_rF_f\sin\delta$.
-$\Phi_r$ is the air-gap flux per pole, limited by $B_{\rm sat}$; $F_f = N_fi_f$ is the field MMF, limited by field heating.
+$\Phi_r$ is the air-gap flux per pole, limited by $B_{\rm sat}$; $F_f = N_fi_f$ is the field MMF.
 
 
 \paragraph{Induction machines.}
@@ -449,22 +449,26 @@ $\Delta E = \tfrac12C_B(V_{max}^2 - V_{min}^2)$, so $C_B = 2\langle p\rangle/(\o
 
 \paragraph{Inverters (DC/AC).}
 H-bridge: two legs across the source $V_{dc}$; each leg has switch from $+$ to midpoint and a switch from midpoint to $-$; $v_{ac}$ is the left midpoint voltage minus the right midpoint voltage.
-Unfolder: (top left, bottom right ON) $v_{ac} = +V_{dc}$; then $v_{ac} = -V_{dc}$; $v_{ac}$ is a square wave: a fundamental plus harmonics $n = 3, 5, 7, \dots$ of amplitude $a_n = 4V_{dc}/(n\pi)$; $THD = 48\%$.
-A low-pass filter between $v_{ac}$ and the load removes the harmonics; the lowest is $n = 3$, so $f_0$ is below 3 times the output frequency, which needs large $L$ and $C$.
-Harmonic elimination: also hold $v_{ac} = 0$ for angle $\delta$ on each side of every zero crossing; then $a_n = 4V_{dc}\cos(n\delta)/(n\pi)$ for odd $n$.
-Harmonic $n$ is zero when $\cos(n\delta) = 0$: $\delta = \pi/6$ for the third, $\delta = \pi/10$ for the fifth.
-Harmonic cancellation: two H-bridges in series, each with source $V_{dc}/2$, one delayed so that one harmonic of the sum is zero; twice the switches, each at half the voltage.
-PWM: switch at $f_{sw} \gg$ the output frequency, with $D$ varying over the output period; the average of $v_{ac}$ over each $T$ is a sinusoid of amplitude $MV_{dc}$, $0 \le M \le 1$; the harmonics are at $f_{sw}$, so $LC$ is small.
+Unfolder: (top left, bottom right ON) $v_{ac} = +V_{dc}$; then $v_{ac} = -V_{dc}$; $v_{ac}$ is a square wave: a fundamental plus harmonics $n = 3, 5, 7, \dots$ of amplitude $a_n = 4V_{dc}/(n\pi)$.
+Filter between $v_{ac}$ and the load: series $L$ blocks high frequencies, and $C$ across the load shorts them; the filter attenuates frequencies above $f_0 := 1/(2\pi\sqrt{LC})$. Want $f < f_0 <$ lowest harmonic.
+Unfolder: the lowest harmonic is at $3 \times f$, so $f_0 < 3f$; $LC = 1/(2\pi f_0)^2$; a low $f_0$ needs large $L$ and $C$.
+Harmonic elimination: also hold $v_{ac} = 0$ for angle $\delta$ on each side of every zero crossing; then $a_n = 4V_{dc}\cos(n\delta)/(n\pi)$ for odd $n$; harmonic $n$ is zero at $\delta = \cos^{-1}(0)/(2n)$: $\pi/6$ for the third.
+Harmonic cancellation: two H-bridges in series, each with source $V_{dc}/2$, one delayed by angle $\alpha$; the delay is $n\alpha$ at harmonic $n$, so at $\alpha = \pi/n$ the two copies of harmonic $n$ are opposite and sum to zero; twice the switches, each at half the voltage.
+PWM: switch at $f_{sw} \gg f$; the filter passes only the average of $v_{ac}$ over each $T$, which is $(2D - 1)V_{dc}$; with $D(t) = \tfrac12(1 + M\cos\omega t)$ the average is $MV_{dc}\cos\omega t$, $0 \le M \le 1$; the harmonics are near $f_{sw}$, so $f_0$ is high and $L$ and $C$ are small.
 Solve: $a_1$ by the Fourier integral, $V_{1,rms} = a_1/\sqrt2$; $THD = \sqrt{V_{rms}^2 - V_{1,rms}^2}/V_{1,rms}$.
+Buffer $C_B$ across the dc input, single-phase: the dc source delivers $\langle p\rangle$ and the ac side draws $p_{ac}(t) = \langle p\rangle[1 - \cos(2\omega t)]$, so $C_B$ has the same formula as in the rectifier.
 
 \paragraph{Three-phase.}
 Balanced: $p_a(t) + p_b(t) + p_c(t)$ is constant, so $C_B$ is not required.
 Three-pulse rectifier: one diode per phase, cathodes joined at output $+$; output $-$ is the neutral; large $L$, so the output current is constant, $I_o$.
-The diode of the highest phase voltage is ON, each for $2\pi/3$: $v_{DC} = \max(v_{an}, v_{bn}, v_{cn})$.
-With $v_{an} = V_s\sin(\omega t)$, $v_{an}$ is highest and $i_a = I_o$ for $\pi/6 < \omega t < 5\pi/6$: $\langle p_a\rangle = \tfrac1{2\pi}\int_{\pi/6}^{5\pi/6}V_s\sin\theta\,I_o\,d\theta$ and $I_{a,rms} = I_o/\sqrt3$; then $k_p = \langle p_a\rangle/(V_{rms}I_{a,rms})$.
+The diode of the highest phase voltage is ON, each for $1/3$ of the period: $v_{DC} = \max(v_{an}, v_{bn}, v_{cn})$.
+With $v_{an} = V_s\cos(\omega t)$: $i_a = I_o$ for $-\pi/3 < \omega t < \pi/3$ and $i_a = 0$ for the rest of the period.
+$k_p$ of source a (the same for sources b and c by symmetry): $\langle p_a\rangle = \tfrac1{2\pi}\int_{-\pi/3}^{\pi/3}V_s\cos\theta\,I_o\,d\theta = \tfrac{\sqrt3}{2\pi}V_sI_o$; the average is over the full period $2\pi$, and the integrand is zero where $i_a = 0$.
+$V_{a,rms} = V_s/\sqrt2$; $I_{a,rms} = I_o/\sqrt3$ (pulse, $D = 1/3$); $k_p = 3\langle p_a\rangle/(3V_{a,rms}I_{a,rms}) = 3\sqrt2/(2\pi) \approx 0.675$.
+Ripple: $v_{DC} = V_s$ at $\omega t = 0$ and $v_{DC} = V_s/2$ at $\omega t = \pm\pi/3$, where $v_{an}$ equals $v_{bn}$ or $v_{cn}$; $\Delta v_{DC} = V_s/2$.
 
 \paragraph{Control.}
-Error $e$; the controller output is $u = K_Pe + K_I\int e\,dt + K_D\,de/dt$; in a converter $u$ is $D$.
+Error $e$; controller output $u = K_Pe + K_I\int e\,dt + K_D\,de/dt$; in a converter $u$ is $D$.
 P: larger $K_P$ shortens the rise time and adds overshoot; P can leave a steady-state error.
 I: removes the steady-state error.
 D: reduces overshoot; amplifies noise.
@@ -492,7 +496,7 @@ A unit held at $P_i^{max}$ has marginal cost below $\lambda$; a unit held at $P_
 % DC-OPF: sets $\tilde V_k = 1$, line resistance to zero, and $\sin(\phi_k - \phi_m) = \phi_k - \phi_m$; variables are $P_i$ and $\phi_k$, constraints are linear with $P_{km} = B_{km}(\phi_k - \phi_m)$.
 
 \paragraph{Value of transmission.}
-Flow $F$ from the low-price region $S$ to the high-price region $R$; with demands $D_S$, $D_R$: $P_S = D_S + F$, $P_R = D_R - F$.
+Flow $F$ from the low-price region $S$ to the high-price region $R$; with demands $D_S$, $D_R$.
 Demand for transmission: $\lambda^T(F) = MC_R(D_R - F) - MC_S(D_S + F)$ [\$/MWh]; constant $MC$: this is the maximum price of transmission.
 Supply of transmission: $c^T = kl/8760$, with $k$ [\$/(MW$\cdot$km$\cdot$year)] and $l$ [km].
 Optimal capacity $T$: $\lambda^T(T) = c^T$.
@@ -502,7 +506,7 @@ Optimal capacity $T$: $\lambda^T(T) = c^T$.
 Generator $i$ takes mechanical power $P_{m,i}$ from its turbine; its rotor speed $\omega_m$ gives $f = p\,\omega_m/(2\pi)$, with $p$ pole pairs.
 Swing equation: $J\omega_m\tfrac{d\omega_m}{dt} = \sum_i P_{m,i} - P_D$, with $J$ the combined moment of inertia of the rotors and $P_D$ the total load plus losses; $f$ is constant when the right side is zero.
 Load rises by $\Delta P$: the right side is $-\Delta P$, so the rotors decelerate at $\tfrac{d\omega_m}{dt} = -\Delta P/(J\omega_m)$ until primary control raises $\sum_i P_{m,i}$ by $\Delta P$; a larger $J\omega_m$ gives a slower fall.
-With $\omega_m$ measured in Hz, as in lecture, $\omega_m = f$ and $\tfrac{df}{dt} = -\Delta P/(J\omega_m)$.
+In lecture, $\omega_m$ measured in Hz: $\omega_m = f$ and $\tfrac{df}{dt} = -\Delta P/(J\omega_m)$.
 
 \paragraph{Primary control (seconds; local, automatic).}
 Primary control leaves $f \ne f^{nom}$ and ignores cost.
@@ -515,15 +519,15 @@ Shortcut when every $\rho_i$ is equal: $P_i = P_i^{ref} + \Delta P\,P_i^{max}/\s
 
 \paragraph{Secondary control (tens of seconds to minutes; central signal).}
 The control center raises $P_i^{ref}$ of each participating generator while $f < f^{nom}$ and stops at $f = f^{nom}$, where $\sum_i P_i^{ref} = P_D$.
-Areas joined by tie-lines (automatic generation control): area control error $ACE = (P_{net} - P_{net,sched}) + B_f(f - f^{nom})$, with $P_{net}$ the net tie-line export, $P_{net,sched}$ its scheduled value, and $B_f$ the frequency bias constant; $\Delta P_i^{ref} = -K_I\int ACE\,dt$ until $ACE = 0$.
+Areas joined by tie-lines (automatic generation control): area control error $ACE = (P_{net} - P_{net,sched}) + B_f(f - f^{nom})$, with $P_{net}$ the net tie-line export, $P_{net,sched}$ its scheduled value, and $B_f$ the frequency bias constant.
 
 \paragraph{Tertiary control (five minutes to a day; central optimization).}
 The operator runs ED, OPF, or UC and dispatches by cost.
 
 \paragraph{P--V curve (steady-state).}
-Steady-state: system returns to operating point after a small disturbance.
-Plot of load power against load voltage magnitude $V_R$, at a fixed pf, for a source of constant voltage $V_S$ feeding the load through line reactance $X$.
-$V_R$ falls as $P$ rises, up to a maximum load $P_{max}$; a load above $P_{max}$ cannot be supplied.
+Steady-state: system returns to operating point after small disturbance.
+Plot of load power against load voltage magnitude $V_R$, at a fixed pf, for constant voltage source $V_S$ feeding through line reactance $X$.
+$V_R$ falls as $P$ rises, up to $P_{max}$; a load above $P_{max}$ cannot be supplied.
 Inductive load (lagging pf, $Q > 0$): $V_R$ falls faster and $P_{max}$ is smaller.
 Capacitive load (leading pf, $Q < 0$): $V_R$ first rises with $P$, and $P_{max}$ is larger and occurs at a higher $V_R$.
 Use: operate at a $P$ where $V_R \ge 0.95$ p.u., which is well below $P_{max}$.
@@ -531,16 +535,16 @@ Use: losing a line raises $X$ and losing reactive compensation makes the pf more
 
 
 \paragraph{Transient stability of one generator.}
+Transient: system reaches stable operating point after a large disturbance.
 Model: generator EMF $E'\angle\delta$ joined by reactance $X$ to the grid, an ideal source $V_\infty\angle0$.
 $P_e = (E'V_\infty/X)\sin\delta$; $P_m$ is the turbine power, constant.
 Swing equation: $\tfrac{2H}{\omega_{syn}}\tfrac{d^2\delta}{dt^2} = P_m - P_e$, with $\omega_{syn} = 2\pi f$, $P_m$ and $P_e$ in per unit of the rating, $\delta$ in rad, $H = (0.5J\omega_{m,syn}^2)/S_{\rm rated}$ [s]; $\tfrac{d\delta}{dt} = \omega - \omega_{syn}$.
 Before the fault: $P_m = P_e = (E'V_\infty/X)\sin\delta_0$ and $\tfrac{d\delta}{dt} = 0$.
-During a fault at the terminals: $P_e = 0$, so $\tfrac{d^2\delta}{dt^2} = \omega_{syn}P_m/(2H)$, a constant; integrate twice: $\delta(t) = \delta_0 + \tfrac{\omega_{syn}P_m}{4H}t^2$.
+During a fault at terminals: $P_e = 0$, so $\tfrac{d^2\delta}{dt^2} = \omega_{syn}P_m/(2H)$, a constant; integrate twice: $\delta(t) = \delta_0 + \tfrac{\omega_{syn}P_m}{4H}t^2$.
 Fault cleared at time $t_{cl}$: $\delta_{cl} = \delta(t_{cl})$.
 After clearing: $P_e = (E'V_\infty/X)\sin\delta_{cl} > P_m$, so $\tfrac{d\delta}{dt}$ falls; it is still positive, so $\delta$ still rises.
 Stable if $\tfrac{d\delta}{dt}$ returns to zero before $\delta$ reaches $\delta_u = \pi - \delta_0$; beyond $\delta_u$, $P_e < P_m$ and $\tfrac{d\delta}{dt}$ rises again.
 Equal area criterion: stable if $P_m(\delta_{cl} - \delta_0) \le \int_{\delta_{cl}}^{\delta_u}((E'V_\infty/X)\sin\delta - P_m)\,d\delta$.
-Critical clearing angle, from equality: $\cos\delta_{cr} = (\pi - 2\delta_0)\sin\delta_0 - \cos\delta_0$.
 
 
 
