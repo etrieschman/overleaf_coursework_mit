@@ -364,7 +364,7 @@ $\Phi_r$ is the air-gap flux per pole, limited by $B_{\rm sat}$; $F_f = N_fi_f$ 
 \paragraph{Induction machines.}
 Stator: same as above.
 Rotor: shorted conductors (squirrel cage); the stator field induces rotor current (4), and that current in the field makes torque (2).
-Slip $s = (n_s - n_r)/n_s$ with rotor speed $n_r$, so $\omega_m = (1-s)\omega_s$.
+Slip $s = (n_s - n_m)/n_s$ with rotor speed $n_m$, so $\omega_m = (1-s)\omega_s$; $\omega_s = \omega_2/p$ where $p$ is pole pairs.
 (+) self-starting; low maintenance. ($-$) lagging pf. Speed control by VFD. Industrial motors.
 Per-phase circuit, line-to-neutral, a transformer with the rotor referred to the stator by turns ratio $a$: $V_1 \to R_s \to jX_s \to (R_c \parallel jX_m) \to jX_2' \to R_2'/s$.
 $R_s$, $X_s$: stator resistance and leakage reactance; $X_2' = a^2X_2$, $R_2' = a^2R_2$, $I_2' = I_2/a$; $E_1 = aE_2$ is the voltage after node $jX_s$.
@@ -432,7 +432,8 @@ Sum $x = y + z$: $\langle x^2\rangle = \langle y^2\rangle + \langle z^2\rangle +
 dc plus ac: $X_{rms}^2 = X_{dc}^2 + X_{ac,rms}^2$.
 Triangle between the values $-a$ and $+a$: $x$ is a straight line in time from $-a$ to $a$; $\langle x^2\rangle = \tfrac1{2a}\int_{-a}^{a}x^2\,dx = a^2/3$.
 Converter $i_L$ is dc plus a triangle with $a = \Delta i_L/2$: $\langle i_L^2\rangle = \langle i_L\rangle^2 + a^2/3 = \langle i_L\rangle^2 + \Delta i_L^2/12$.
-Fundamental of a square wave $\pm A$, from the Fourier integral with $\theta = \omega t$: $a_1 = \tfrac1\pi\int_0^{2\pi}x\sin\theta\,d\theta = \tfrac A\pi\int_0^{2\pi}\abs{\sin\theta}\,d\theta = 4A/\pi$, so $X_{1,rms} = a_1/\sqrt2 = 2\sqrt2A/\pi$.
+Fundamental of a square wave $\pm A$ with zero crossings at $\omega t = 0, \pi$: $a_1 = \frac{2}{2\pi}\int_0^{2\pi} x \sin(\omega t)\, d(\omega t) = \frac{A}{\pi}\int_0^{2\pi} |\sin(\omega t)|\, d(\omega t) = 4A/\pi$, since $x \sin(\omega t) = A|\sin(\omega t)|$; $b_1 = 0$.
+$X_{1,\mathrm{rms}} = a_1/\sqrt{2} = 2\sqrt{2}A/\pi$.
 
 
 \paragraph{Rectifiers (AC/DC).}
